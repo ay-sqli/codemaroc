@@ -18,6 +18,7 @@ import { BadgesCard } from "@/components/game/GameShell";
 import { GameIcon, type IconName } from "@/components/game/GameIcon";
 import { AuthField } from "@/components/auth/AuthScreen";
 import { cx } from "@/components/ui";
+import { OfflineCard } from "./OfflineCard";
 
 /* ───────────── Petits composants ───────────── */
 
@@ -54,7 +55,11 @@ const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 
 export function Profile() {
   const { user } = useSession();
-  const [tab, setTab] = useState<"progress" | "account">("progress");
+  // « /profil/?onglet=compte » (liens « Hors ligne ») ouvre directement l'onglet du compte.
+  // (Page affichée seulement une fois la session lue, donc jamais rendue côté serveur.)
+  const [tab, setTab] = useState<"progress" | "account">(() =>
+    typeof window !== "undefined" && new URLSearchParams(location.search).get("onglet") === "compte" ? "account" : "progress",
+  );
   const { t } = useLang();
   if (!user) return null;
   return (
@@ -425,6 +430,8 @@ function AccountTab({ user }: { user: SessionUser }) {
           </button>
         </div>
       </Card>
+
+      <OfflineCard />
 
       <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
         <Card title={t("Mon nom", "اسمي")} icon={User}>

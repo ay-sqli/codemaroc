@@ -16,10 +16,19 @@ export const metadata: Metadata = {
   applicationName: "Code Maroc",
   title: "Code Maroc — Révision du permis B",
   description: "Cours résumés, mindmaps, examens blancs corrigés, carnet d'erreurs et schémas interactifs pour réussir l'examen théorique du permis B.",
+  // App installée sur l'écran d'accueil de l'iPhone : nom sous l'icône, barre d'état claire au-dessus de l'app.
+  appleWebApp: { capable: true, title: "Code Maroc", statusBarStyle: "default" },
+  // Les numéros (amendes, distances…) ne doivent pas devenir des liens d'appel sur iPhone.
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf8f5",
+  width: "device-width",
+  initialScale: 1,
+  // L'app occupe tout l'écran : les barres du bas s'écartent du trait d'accueil de l'iPhone (env(safe-area-inset-bottom)).
+  viewportFit: "cover",
+  // Même blanc que la barre du haut : la barre d'état du téléphone se fond avec l'app.
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

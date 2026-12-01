@@ -47,13 +47,32 @@ export interface SessionUser {
 }
 
 type Status = "loading" | "guest" | "user";
-let state: { status: Status; user: SessionUser | null } = { status: "loading", user: null };
+/** signedOut : déconnexion demandée sur cet appareil (la progression locale doit alors être effacée). */
+let state: { status: Status; user: SessionUser | null; signedOut?: boolean } = { status: "loading", user: null, signedOut: false };
 let started = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
-function setUser(user: SessionUser | null) {
-  state = { status: user ? "user" : "guest", user };
+/** Dernier compte connu sur cet appareil : permet d'ouvrir l'app sans réseau (app installée, métro…). */
+const REMEMBER = "codemaroc-session";
+function remember(user: SessionUser | null) {
+  try {
+    if (user) localStorage.setItem(REMEMBER, JSON.stringify(user));
+    else localStorage.removeItem(REMEMBER);
+  } catch {}
+}
+function remembered(): SessionUser | null {
+  try {
+    const raw = localStorage.getItem(REMEMBER);
+    return raw ? (JSON.parse(raw) as SessionUser) : null;
+  } catch {
+    return null;
+  }
+}
+
+function setUser(user: SessionUser | null, signedOut = false) {
+  remember(user);
+  state = { status: user ? "user" : "guest", user, signedOut };
   emit();
 }
 
@@ -71,13 +90,20 @@ export async function api<T = Record<string, unknown>>(path: string, init?: Requ
 }
 
 export async function refreshSession() {
+  let res: Response | null = null;
   try {
-    const { user } = await api<{ user: SessionUser | null }>("/api/auth/me/");
-    setUser(user);
-  } catch {
-    // Serveur ou base injoignable : l'app continue en mode invité (progression locale).
-    setUser(null);
+    res = await fetch(asset("/api/auth/me/"), { credentials: "same-origin", cache: "no-store" });
+  } catch {}
+  if (!res || res.status >= 500) {
+    // Pas de réseau, ou serveur / base injoignable : on garde le dernier compte connu de cet appareil
+    // (sa progression reste locale et sera envoyée au retour du réseau). Rien n'est effacé.
+    const user = state.user ?? remembered();
+    state = { status: user ? "user" : "guest", user, signedOut: false };
+    emit();
+    return;
   }
+  const data = (await res.json().catch(() => ({}))) as { user?: SessionUser | null };
+  setUser(data.user ?? null);
 }
 
 function subscribe(l: () => void) {
@@ -85,6 +111,8 @@ function subscribe(l: () => void) {
   if (!started) {
     started = true;
     void refreshSession();
+    // Retour du réseau : on revérifie la session (cookie expiré entre-temps, par exemple).
+    window.addEventListener("online", () => void refreshSession());
   }
   return () => listeners.delete(l);
 }
@@ -108,7 +136,7 @@ export async function register(name: string, email: string, password: string) {
 
 export async function logout() {
   await api("/api/auth/logout/", { method: "POST" }).catch(() => {});
-  setUser(null);
+  setUser(null, true);
 }
 
 export function updateSessionUser(user: SessionUser) {

@@ -8,6 +8,7 @@ import { useSession } from "@/lib/session";
 import { asset } from "@/lib/base";
 import { openGuide, useGuide } from "@/lib/guide";
 import { useStore } from "@/lib/store";
+import { setupOffline } from "@/lib/offline";
 import { ImageZoom } from "./ImageZoom";
 import { GameShell } from "./game/GameShell";
 import { CloudSync, useSyncStatus } from "./CloudSync";
@@ -51,6 +52,8 @@ function Splash() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname() || "/";
   const { status } = useSession();
+  // Service worker (app utilisable sans réseau) et bouton « Installer » d'Android.
+  useEffect(() => setupOffline(), []);
   const admin = path.startsWith("/admin");
   const bare = path.startsWith("/lecon");
 

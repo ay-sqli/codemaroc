@@ -67,13 +67,14 @@ async function push(keepalive = false) {
 export const flushProgress = () => push();
 
 export function CloudSync() {
-  const { status: auth, user } = useSession();
+  const { status: auth, user, signedOut } = useSession();
   const uid = user?.id ?? null;
 
   useEffect(() => {
     if (auth === "guest") {
-      // Déconnecté après avoir été connecté sur cet appareil : on efface la progression de ce compte.
-      if (readOwner()) {
+      // Déconnexion demandée sur cet appareil : on efface la progression de ce compte.
+      // (Session simplement expirée : on la garde, elle sera fusionnée si le même compte se reconnecte.)
+      if (signedOut && readOwner()) {
         writeOwner(null);
         resetState();
       }
@@ -85,16 +86,17 @@ export function CloudSync() {
     let timer: ReturnType<typeof setTimeout> | null = null;
     let ready = false;
 
-    (async () => {
+    const pull = async () => {
       setStatus("syncing");
       try {
         const { state: remote } = await api<{ state: State | null }>("/api/progress/");
         if (cancelled) return;
         const owner = readOwner();
+        // Progression d'invité (ou du même compte) : on la fusionne. Progression d'un AUTRE compte : jamais reprise.
+        const foreign = !!owner && owner !== uid;
+        if (foreign) resetState();
         const local = getState();
-        // Progression d'invité (ou du même compte) : on la fusionne. Progression d'un AUTRE compte : on l'ignore.
-        const base = owner && owner !== uid ? null : local;
-        const merged = remote ? (base ? mergeStates(normalizeState(remote), base) : normalizeState(remote)) : (base ?? getState());
+        const merged = remote ? (foreign ? normalizeState(remote) : mergeStates(normalizeState(remote), local)) : local;
         replaceState(merged);
         writeOwner(uid);
         ready = true;
@@ -102,7 +104,12 @@ export function CloudSync() {
       } catch {
         setStatus(navigator.onLine ? "error" : "offline");
       }
-    })();
+    };
+    void pull();
+
+    // Retour du réseau : on récupère le compte si ce n'était pas fait, sinon on envoie ce qui a été fait hors ligne.
+    const onOnline = () => void (ready ? push() : pull());
+    window.addEventListener("online", onOnline);
 
     const off = onStateChange(() => {
       if (!ready) return;
@@ -125,8 +132,9 @@ export function CloudSync() {
       flush();
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("pagehide", flush);
+      window.removeEventListener("online", onOnline);
     };
-  }, [auth, uid]);
+  }, [auth, uid, signedOut]);
 
   return null;
 }

@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# mode hors ligne : générés au build par scripts/offline-build.mjs
+/public/sw.js
+/public/offline-files.json

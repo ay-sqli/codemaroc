@@ -14,6 +14,7 @@ import type { GameState } from "@/lib/store";
 import { fmtDate, useLang } from "@/lib/i18n";
 import { cx } from "@/components/ui";
 import { LangSwitch, Wordmark } from "@/components/Chrome";
+import { OfflineBadge } from "@/components/OfflineBadge";
 import { GameIcon, type IconName } from "./GameIcon";
 
 /** Menu latéral fermé ou ouvert, mémorisé dans le navigateur. */
@@ -433,6 +434,7 @@ export function GameShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b-2 border-[var(--duo-grey)] bg-white px-3 md:hidden">
           <StatsPills />
           <div className="flex shrink-0 items-center gap-1.5">
+            <OfflineBadge variant="header" />
             {/* Petits écrans : le globe seul, pour laisser la place à l'avatar. */}
             <LangSwitch className="!h-9 shrink-0 px-0 max-[480px]:[&>span]:hidden" />
             <Link href="/profil/" aria-label={t("Mon profil", "ملفي")} className="shrink-0">
@@ -455,6 +457,8 @@ export function GameShell({ children }: { children: React.ReactNode }) {
           <main className={cx("mx-auto w-full max-w-[1100px] min-w-0 px-4 pt-6 sm:px-6 lg:pt-8", inQuiz ? "pb-32" : "pb-28 md:pb-12")}>{children}</main>
         )}
       </div>
+
+      <OfflineBadge variant="floating" />
 
       {/* Onglets (mobile) */}
       <nav className={cx("fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-2 border-[var(--duo-grey)] bg-white pb-[env(safe-area-inset-bottom)] md:hidden", inQuiz && "hidden")}>
