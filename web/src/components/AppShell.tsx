@@ -6,30 +6,24 @@ import { useEffect } from "react";
 import { LangSync } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { asset } from "@/lib/base";
-import { openGuide, useGuide } from "@/lib/guide";
-import { useStore } from "@/lib/store";
+import { useGuide } from "@/lib/guide";
 import { setupOffline } from "@/lib/offline";
 import { ImageZoom } from "./ImageZoom";
 import { GameShell } from "./game/GameShell";
-import { CloudSync, useSyncStatus } from "./CloudSync";
+import { CloudSync } from "./CloudSync";
 import { NavTracker } from "./BackButton";
 import { AuthScreen } from "./auth/AuthScreen";
 
 /** Chargé seulement à l'ouverture : ni ses textes ni ses exercices ne pèsent sur les autres pages. */
 const Onboarding = dynamic(() => import("./onboarding/Onboarding"), { ssr: false });
 
-/** Ouvre le guide à la première visite, une fois la progression du compte récupérée. */
-function GuideGate({ blocked }: { blocked: boolean }) {
+/**
+ * Guide interactif, ouvert à la demande (menu, « Plus », profil). À la première visite, c'est la carte qui
+ * accueille l'apprenti ; Driss propose le guide après la première étape réussie (components/game/carte).
+ */
+function GuideGate() {
   const { status } = useSession();
-  const sync = useSyncStatus();
-  const onboarded = useStore((s) => !!s.game.onboarded);
   const guide = useGuide();
-  // Tant que le compte n'a pas répondu, on ne sait pas si le guide a déjà été vu sur un autre appareil.
-  const known = sync.s === "saved" || sync.s === "error" || sync.s === "offline";
-  const first = status === "user" && known && !onboarded && !blocked;
-  useEffect(() => {
-    if (first && !guide) openGuide();
-  }, [first, guide]);
   return guide && status === "user" ? <Onboarding /> : null;
 }
 
@@ -70,7 +64,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <ImageZoom />
       <CloudSync />
       {body}
-      <GuideGate blocked={admin || bare} />
+      <GuideGate />
     </>
   );
 }

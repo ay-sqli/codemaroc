@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Check, ClipboardCheck, CircleUserRound, Eye, Gauge, LayoutDashboard, Lightbulb, Map as MapIcon, NotebookPen, RotateCcw, Shapes, Target, X, type LucideIcon } from "lucide-react";
 import { asset } from "@/lib/base";
 import { useLang } from "@/lib/i18n";
@@ -10,6 +10,7 @@ import { cx } from "@/components/ui";
 import { BADGES } from "@/components/game/GameShell";
 import { GameIcon } from "@/components/game/GameIcon";
 import { Mascot, type Pose } from "@/components/game/Mascot";
+import { drawSign, loadFonts, type SignKind, type SignState } from "@/components/game/carte/drawings";
 import type { DemoId, L } from "./content";
 
 /** Exercices du guide : tout reste local, rien n'est écrit dans la progression de l'apprenti. */
@@ -97,14 +98,30 @@ function MapDemo({ go }: { go: (ch: string) => void }) {
 }
 
 /* ───────────── Visuels de la route ───────────── */
-const NODES: { img: string; t: L; d: L }[] = [
-  { img: "current", t: ["L'étape en cours", "المرحلة الحالية"], d: ["C'est la prochaine à faire. Touche-la pour commencer.", "إنها التالية. المسها لتبدأ."] },
-  { img: "done", t: ["Étape validée", "مرحلة مكتملة"], d: ["Réussie. Tu peux la refaire pour réviser et gagner 5 XP.", "ناجحة. يمكنك إعادتها للمراجعة وربح 5 نقاط XP."] },
-  { img: "review", t: ["Étape à revoir", "مرحلة للمراجعة"], d: ["Validée, mais des erreurs de cette étape t'attendent dans ton carnet.", "مكتملة، لكن أخطاء من هذه المرحلة تنتظرك في دفترك."] },
-  { img: "locked", t: ["Étape verrouillée", "مرحلة مقفلة"], d: ["Termine d'abord toutes les étapes qui la précèdent.", "أكمل أولا كل المراحل التي قبلها."] },
-  { img: "chest", t: ["Le coffre : défi d'unité", "الصندوق: تحدي الوحدة"], d: ["10 questions au chrono pour terminer l'unité. +20 XP.", "10 أسئلة بتوقيت لإنهاء الوحدة. ‎+20 XP."] },
-  { img: "summit", t: ["Le Sommet", "القمة"], d: ["L'examen final de 40 questions, au bout de la route. +100 XP.", "الامتحان النهائي من 40 سؤالا في نهاية الطريق. ‎+100 XP."] },
+const NODES: { sign?: [SignKind, SignState, number, number]; t: L; d: L }[] = [
+  { sign: ["sign", "current", 5, 0], t: ["L'étape en cours", "المرحلة الحالية"], d: ["C'est la prochaine à faire. Touche-la pour commencer.", "إنها التالية. المسها لتبدأ."] },
+  { sign: ["sign", "done", 4, 3], t: ["Étape validée", "مرحلة مكتملة"], d: ["Réussie. Tu peux la refaire pour réviser et gagner 5 XP.", "ناجحة. يمكنك إعادتها للمراجعة وربح 5 نقاط XP."] },
+  { sign: ["sign", "review", 3, 2], t: ["Étape à revoir", "مرحلة للمراجعة"], d: ["Validée, mais des erreurs de cette étape t'attendent dans ton carnet.", "مكتملة، لكن أخطاء من هذه المرحلة تنتظرك في دفترك."] },
+  { sign: ["sign", "locked", 6, 0], t: ["Étape verrouillée", "مرحلة مقفلة"], d: ["Termine d'abord toutes les étapes qui la précèdent.", "أكمل أولا كل المراحل التي قبلها."] },
+  { sign: ["challenge", "current", 0, 0], t: ["Le défi d'unité", "تحدي الوحدة"], d: ["10 questions au chrono pour terminer l'unité. +20 XP.", "10 أسئلة بتوقيت لإنهاء الوحدة. ‎+20 XP."] },
+  { t: ["Le Sommet", "القمة"], d: ["L'examen final de 40 questions, au bout de la route. +100 XP.", "الامتحان النهائي من 40 سؤالا في نهاية الطريق. ‎+100 XP."] },
 ];
+
+/** Le même panneau que sur la carte, dessiné par le même code. */
+function SignPicture({ sign }: { sign: [SignKind, SignState, number, number] }) {
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let live = true;
+    void loadFonts("fr").then(() => {
+      if (!live || !box.current) return;
+      const c = drawSign(...sign);
+      c.style.cssText = "height:88px;width:auto;display:block";
+      box.current.replaceChildren(c);
+    });
+    return () => void (live = false);
+  }, [sign]);
+  return <span ref={box} aria-hidden="true" className="block h-[88px]" />;
+}
 
 function NodesDemo() {
   const p = usePick();
@@ -113,8 +130,8 @@ function NodesDemo() {
     <div>
       <div className="grid grid-cols-3 gap-2.5">
         {NODES.map((n, k) => (
-          <button key={n.img} onClick={() => setI(k)} aria-pressed={i === k} className="duo-tile grid h-[92px] place-items-center p-2" data-state={i === k ? "selected" : undefined}>
-            <img src={asset(`/nodes/${n.img}.webp`)} alt={p(n.t)} className="max-h-[72px] w-auto" />
+          <button key={k} onClick={() => setI(k)} aria-pressed={i === k} aria-label={p(n.t)} className="duo-tile grid h-[104px] place-items-center p-2" data-state={i === k ? "selected" : undefined}>
+            {n.sign ? <SignPicture sign={n.sign} /> : <img src={asset("/carte/sommet.webp")} alt="" className="max-h-[72px] w-auto" />}
           </button>
         ))}
       </div>

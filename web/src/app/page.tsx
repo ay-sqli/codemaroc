@@ -1,5 +1,5 @@
-import { PathView } from "@/components/game/PathView";
+import { RoadMap } from "@/components/game/carte/RoadMap";
 
 export default function Home() {
-  return <PathView />;
+  return <RoadMap />;
 }

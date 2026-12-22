@@ -58,6 +58,12 @@
       "env": {
         "MONGODB_DB": "codemaroc_test"
       }
+    },
+    {
+      "name": "carte",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4330", "--directory", "prototype/carte"],
+      "port": 4330
     }
   ]
 }

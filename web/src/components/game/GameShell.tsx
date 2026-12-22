@@ -443,9 +443,10 @@ export function GameShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         {home ? (
-          <div className="mx-auto flex max-w-[1060px] justify-center gap-12 px-4 pb-28 pt-6 sm:px-6 md:pb-12">
-            <main className="w-full max-w-[600px] min-w-0">{children}</main>
-            <aside className="duo-side-scroll sticky top-0 hidden max-h-dvh w-[352px] shrink-0 space-y-6 self-start overflow-y-auto overscroll-contain px-1.5 pb-8 pt-6 xl:-mt-6 xl:block">
+          // La carte occupe tout l'espace entre la barre du haut (56 px) et les onglets (66 px) ; elle ne défile pas, elle tourne.
+          <div className="flex h-[calc(100dvh-122px-env(safe-area-inset-bottom))] md:h-dvh">
+            <main className="relative min-w-0 flex-1">{children}</main>
+            <aside className="duo-side-scroll hidden w-[384px] shrink-0 space-y-6 overflow-y-auto overscroll-contain border-s-2 border-[var(--duo-grey)] px-5 pb-8 pt-6 xl:block">
               <StatsRow className="px-2" />
               <ProgressCard />
               <QuestsCard />

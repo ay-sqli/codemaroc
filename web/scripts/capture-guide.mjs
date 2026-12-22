@@ -34,7 +34,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /* ───────────── Chrome ───────────── */
 const PORT = 9333;
 const profile = mkdtempSync(join(tmpdir(), "guide-"));
-const proc = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-gpu", "--mute-audio", "about:blank"], { stdio: "ignore" });
+const proc = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, "--no-first-run", "--mute-audio", "about:blank"], { stdio: "ignore" });
 
 let wsUrl;
 for (let i = 0; i < 60 && !wsUrl; i++) {
@@ -149,13 +149,13 @@ async function seed() {
     [34, 28, 41, 22, 36, 30, 12].forEach((n, i) => (days[iso(i)] = n));
     const slug = "01_signalisation_verticale";
     const done = {};
-    [1, 2, 3].forEach((k, i) => (done[slug + "." + k] = { ts: now - i * DAY, acc: 0.9 }));
+    [slug + ".1", slug + ".2", slug + ".3", slug + ".defi", "02_dangers_priorites.1", "02_dangers_priorites.2"].forEach((k, i) => (done[k] = { ts: now - i * 0.5 * DAY, acc: [1, 1, 0.923, 0.9, 1, 1][i] }));
     const exams = [[34, 2], [29, 4], [26, 6]].map(([score, d]) => ({ ts: now - d * DAY, score, total: 40, seconds: 980, wrong: [] }));
     const state = {
       v: 1, answers, srs, exams, days, flags: {},
       read: { [slug]: now - 3 * DAY, "02_dangers_priorites": now - DAY },
       settings: { dailyGoal: 40, timer: true, autoAudio: false, theme: "system" },
-      game: { done, xp: 185, xpDays: { [iso(0)]: 35 }, lessonDays: { [iso(0)]: 2 }, comboDays: { [iso(0)]: 7 }, sound: false, onboarded: now },
+      game: { done, xp: 185, xpDays: { [iso(0)]: 35 }, lessonDays: { [iso(0)]: 2 }, comboDays: { [iso(0)]: 7 }, sound: false, onboarded: now, story: { driss: now, zerbane: now, guide: now } },
     };
     const put = await fetch("/api/progress/", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state }) });
     if (!put.ok) throw new Error("progress " + put.status);
@@ -224,7 +224,11 @@ const finishQuiz = `(async () => {
   return !document.querySelector(".sticky.bottom-0");
 })()`;
 
-const CURRENT = '[data-status="current"]';
+/** Carte du parcours : elle est dessinée (WebGL), on demande donc au moteur où se trouvent les panneaux. */
+const MAP = 'document.querySelector("[data-map][data-ready] [data-map-go]:not([disabled])")';
+const ENGINE = 'document.querySelector("[data-map] canvas").carte';
+const sign = (d) => `(() => { const c = ${ENGINE}, r = c.rect(c.shown + ${d}); return { getBoundingClientRect: () => ({ left: r.x, top: r.y, right: r.x + r.w, bottom: r.y + r.h }) }; })()`;
+const pause = (ms) => `await new Promise((r) => setTimeout(r, ${ms}));`;
 const HOME_SPOTS = [
   { id: "streak", sel: 'header span[title]', n: 0 },
   { id: "xp", sel: 'header span[title="XP"]' },
@@ -239,25 +243,23 @@ const HOME_SPOTS = [
 ];
 
 const SHOTS = [
-  { id: "home", path: "/", wait: CURRENT, spots: HOME_SPOTS },
+  { id: "home", path: "/", wait: MAP, spots: HOME_SPOTS },
   {
     id: "path",
     path: "/",
-    h: 1320,
-    wait: CURRENT,
-    prep: `(() => { const u = document.querySelector(".zellige.sticky"); window.scrollTo(0, 0); window.scrollTo(0, u.getBoundingClientRect().top - 70); })()`,
+    wait: MAP,
     spots: [
-      { id: "unit", sel: ".zellige.sticky" },
-      { id: "guide", sel: '.zellige.sticky a[href*="/cours/"]' },
-      { id: "done", sel: '[data-status="done"]' },
-      { id: "current", sel: CURRENT },
-      { id: "locked", sel: '[data-status="locked"]' },
+      { id: "unit", sel: "[data-map-place]" },
+      { id: "guide", sel: "[data-map-course]" },
+      { id: "done", js: sign(-1) },
+      { id: "current", js: sign(0) },
+      { id: "locked", js: sign(1) },
     ],
   },
   {
     id: "more",
     path: "/",
-    wait: CURRENT,
+    wait: MAP,
     prep: `(async () => { document.querySelector("nav.fixed button").click(); await new Promise((r) => setTimeout(r, 500)); })()`,
     spots: [
       { id: "list", sel: "[data-more-list]" },
@@ -267,19 +269,19 @@ const SHOTS = [
   {
     id: "popover",
     path: "/",
-    wait: CURRENT,
-    prep: `document.querySelector('${CURRENT}').click()`,
+    wait: MAP,
+    prep: `(async () => { document.querySelector("[data-map] canvas").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })); ${pause(500)} })()`,
     spots: [
-      { id: "card", sel: '[role="dialog"]' },
-      { id: "start", sel: '[role="dialog"] button' },
+      { id: "card", sel: '[role="dialog"] > div', n: 0 },
+      { id: "start", sel: "[data-start]" },
     ],
   },
   {
     id: "home-cards",
     path: "/",
     h: 1560,
-    wait: CURRENT,
-    prep: `(() => { const h = [...document.querySelectorAll("h2")].find((x) => /Défis du jour|تحديات اليوم/.test(x.textContent)); h.scrollIntoView({ block: "start", behavior: "instant" }); window.scrollBy(0, -90); })()`,
+    wait: MAP,
+    prep: `(async () => { document.querySelector("[data-map-goals]").click(); ${pause(600)} })()`,
     spots: [
       { id: "quests", sel: "section.duo-card", txt: L("Défis du jour", "تحديات اليوم") },
       { id: "badges", sel: "section.duo-card", txt: L("Mes badges", "شاراتي") },
@@ -290,12 +292,10 @@ const SHOTS = [
     id: "lesson-intro",
     h: 1480,
     path: "/",
-    wait: CURRENT,
+    wait: MAP,
     prep: `(async () => {
       localStorage.removeItem("codemaroc-etape-en-cours");
-      document.querySelector('${CURRENT}').click();
-      await new Promise((r) => setTimeout(r, 300));
-      document.querySelector('[role="dialog"] button').click();
+      document.querySelector("[data-map-go]").click();
       await new Promise((r) => setTimeout(r, 1200));
       document.querySelectorAll("section ul.columns-2 > li").forEach((li, i) => i > 3 && li.remove());
     })()`,
@@ -563,7 +563,7 @@ const SHOTS = [
     h: 800,
     scale: 1,
     mobile: false,
-    wait: CURRENT,
+    wait: MAP,
     spots: [
       { id: "close", sel: "aside button" },
       { id: "nav", sel: "aside nav" },
@@ -638,7 +638,8 @@ try {
   await seed();
   for (const lang of ["fr", "ar"]) {
     await goto("/");
-    await evaluate(`localStorage.setItem("codemaroc-lang", ${JSON.stringify(lang)}); 1`);
+    // Carte toujours de jour, taxi déjà à sa place.
+    await evaluate(`localStorage.setItem("codemaroc-lang", ${JSON.stringify(lang)}); localStorage.setItem("codemaroc-carte-lumiere", "day"); localStorage.setItem("codemaroc-carte-taxi", "6"); 1`);
     await goto("/");
     await waitFor(`document.documentElement.lang === ${JSON.stringify(lang)}`);
     for (const shot of SHOTS) {

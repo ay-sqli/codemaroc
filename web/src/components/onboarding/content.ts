@@ -173,8 +173,8 @@ export const CHAPTERS: Chapter[] = [
         pose: "travel",
         title: ["Une route, du plus facile au plus difficile", "طريق واحد، من الأسهل إلى الأصعب"],
         body: [
-          "Le Parcours range **toutes les questions** dans le meilleur ordre. Si tu ne sais pas quoi faire, suis simplement la route.",
-          "يرتب المسار **كل الأسئلة** في أفضل ترتيب. إذا لم تعرف ماذا تفعل، فاتبع الطريق فقط.",
+          "Le Parcours est un voyage de **Tanger** au **Sommet**. Il range **toutes les questions** dans le meilleur ordre : si tu ne sais pas quoi faire, suis simplement la route.",
+          "المسار رحلة من **طنجة** إلى **القمة**. يرتب **كل الأسئلة** في أفضل ترتيب: إذا لم تعرف ماذا تفعل، فاتبع الطريق فقط.",
         ],
         points: [
           { ic: "mountain", t: ["**6 sections** : la route, le conducteur, le véhicule, les règles, la sécurité, les sanctions.", "**6 أقسام**: الطريق، السائق، المركبة، القواعد، السلامة، العقوبات."] },
@@ -189,9 +189,9 @@ export const CHAPTERS: Chapter[] = [
         shot: "path",
         title: ["Lire la route", "كيف تقرأ الطريق"],
         spots: [
-          { id: "unit", title: ["L'unité en cours", "الوحدة الحالية"], body: ["Son nom reste affiché en haut pendant que tu fais défiler la route.", "يبقى اسمها ظاهرا في الأعلى وأنت تتصفح الطريق."] },
+          { id: "unit", title: ["La ville et l'unité", "المدينة والوحدة"], body: ["Fais glisser la route : ce bouton indique toujours où tu es. Touche-le pour voir tout le voyage et changer de ville.", "اسحب الطريق: يبين هذا الزر دائما أين أنت. المسه لترى الرحلة كاملة وتنتقل بين المدن."] },
           { id: "guide", title: ["Le bouton livre", "زر الكتاب"], body: ["Ouvre directement la fiche complète du chapitre de cette unité.", "يفتح مباشرة الملخص الكامل لدرس هذه الوحدة."] },
-          { id: "done", title: ["Une étape validée", "مرحلة مكتملة"], body: ["Tu peux la refaire quand tu veux pour gagner quelques XP et réviser.", "يمكنك إعادتها متى شئت لربح بعض نقاط XP والمراجعة."] },
+          { id: "done", title: ["Une étape validée", "مرحلة مكتملة"], body: ["Elle garde tes étoiles : 3 sans erreur, 2 avec une erreur, sinon 1. Refais-la quand tu veux pour les gagner toutes.", "تحتفظ بنجومك: 3 بدون خطأ، 2 مع خطأ واحد، وإلا فنجمة واحدة. أعدها متى شئت لتربحها كلها."] },
           { id: "current", title: ["L'étape en cours", "المرحلة الحالية"], body: ["Le petit taxi t'y attend. Touche-la pour commencer.", "سيارة الأجرة الصغيرة تنتظرك هناك. المسها لتبدأ."] },
           { id: "locked", title: ["Une étape verrouillée", "مرحلة مقفلة"], body: ["Elle s'ouvre quand tu as réussi toutes celles d'avant. On ne peut pas sauter d'étape.", "تُفتح عندما تنجح في كل ما قبلها. لا يمكن تجاوز أي مرحلة."] },
         ],
@@ -207,7 +207,7 @@ export const CHAPTERS: Chapter[] = [
         shot: "popover",
         title: ["Ouvrir une étape", "فتح مرحلة"],
         spots: [
-          { id: "card", title: ["La carte de l'étape", "بطاقة المرحلة"], body: ["Elle indique le sujet, le numéro de l'étape et le nombre de questions.", "تبين الموضوع ورقم المرحلة وعدد الأسئلة."] },
+          { id: "card", title: ["La fiche de l'étape", "بطاقة المرحلة"], body: ["Elle indique le sujet, le numéro de l'étape et le nombre de questions.", "تبين الموضوع ورقم المرحلة وعدد الأسئلة."] },
           { id: "start", title: ["Commencer", "ابدأ"], body: ["Le bouton affiche aussi les XP que tu vas gagner.", "يبين الزر أيضا نقاط XP التي ستربحها."] },
         ],
       },
@@ -616,7 +616,7 @@ export const CHAPTERS: Chapter[] = [
         kind: "shot",
         shot: "home-cards",
         title: ["Défis, badges et sauvegarde", "التحديات والشارات والحفظ"],
-        lead: ["Tout en bas du Parcours sur téléphone.", "في أسفل المسار على الهاتف."],
+        lead: ["Touche le coffre, en haut du Parcours, sur téléphone.", "المس الصندوق في أعلى المسار على الهاتف."],
         spots: [
           { id: "quests", title: ["Les défis du jour", "تحديات اليوم"], body: ["{xp} Gagner 50 XP, {crown} valider 3 étapes, {flame} enchaîner 10 bonnes réponses. Ils se renouvellent chaque jour.", "{xp} اربح 50 نقطة، {crown} أكمل 3 مراحل، {flame} 10 أجوبة صحيحة متتالية. تتجدد كل يوم."] },
           { id: "badges", title: ["Tes badges", "شاراتك"], body: ["9 récompenses à débloquer le long de la route.", "9 مكافآت تفتحها على طول الطريق."] },

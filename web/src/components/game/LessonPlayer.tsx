@@ -20,6 +20,8 @@ import { preloadSounds, sfx } from "./sounds";
 import { GameIcon } from "./GameIcon";
 import { VOYANT_UNITS, Voyants } from "./Voyants";
 import { RoadScene } from "./RoadScene";
+import { Stars } from "./carte/panels";
+import { starsFor } from "./carte/trip";
 import { RichText } from "@/components/RichText";
 
 const HAS_AR = /[؀-ۿ]/;
@@ -701,7 +703,8 @@ export function LessonEnd({
           size={200}
           className="duo-mascot-in"
         />
-        <h1 className={cx("duo-h mt-6 text-[30px] leading-tight", won ? "!text-[var(--duo-yellow-d)]" : "!text-[var(--duo-red)]")}>{title}</h1>
+        {won && node.kind !== "summit" && <Stars n={starsFor(node, answered ? stats.correct / answered : 1)} size={46} className="mt-5" />}
+        <h1 className={cx("duo-h text-[30px] leading-tight", won && node.kind !== "summit" ? "mt-2" : "mt-6", won ? "!text-[var(--duo-yellow-d)]" : "!text-[var(--duo-red)]")}>{title}</h1>
         <p className="mt-2 max-w-md text-[16px] font-[600] text-[var(--duo-muted)]">
           {won
             ? node.kind === "summit"

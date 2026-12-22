@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Code Maroc : la route de Tanger</title>
+<meta name="claude:search" content="Prototype jouable d'une carte de progression pour réviser le code de la route marocain : une route posée sur un petit globe qui tourne quand on la fait défiler. L'élève suit un taxi rouge d'étape en étape, répond à trois questions, gagne une à trois étoiles et avance dans Tanger. Dessin animé coloré, jour, soir ou nuit, en français ou en arabe. Jeu éducatif, roadmap, niveaux.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" data-light="day">
+  <div class="sky" aria-hidden="true">
+    <i class="s-day"></i><i class="s-eve"></i><i class="s-night"></i>
+    <b class="sun"></b>
+    <svg class="cloud c1" viewBox="0 0 120 50"><path d="M18 44a14 14 0 0 1 1-28 20 20 0 0 1 37-6 16 16 0 0 1 26 8 13 13 0 0 1 20 12c0 8-6 14-14 14z"/></svg>
+    <svg class="cloud c2" viewBox="0 0 120 50"><path d="M18 44a14 14 0 0 1 1-28 20 20 0 0 1 37-6 16 16 0 0 1 26 8 13 13 0 0 1 20 12c0 8-6 14-14 14z"/></svg>
+    <div class="sea"><svg class="ferry" viewBox="0 0 90 34"><path d="M4 20h82l-9 12H12z" fill="#fff"/><path d="M4 20h82l-3 4H7z" fill="#d92b2b"/><path d="M20 11h46v9H20zM30 4h26v7H30z" fill="#fff"/><path d="M60 0h7v11h-7z" fill="#0b7a4b"/><path d="M24 14h38v2H24z" fill="#5b8db0"/></svg></div>
+  </div>
+  <canvas id="globe" tabindex="-1"></canvas>
+
+  <header id="hud">
+    <div class="place"><strong id="city"></strong><span id="unit"></span></div>
+    <div class="stars"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.6 7.2.8-5.400 4.900 1.500 7.100L12 17.800 5.700 21.400l1.500-7.100L1.800 9.400 9 8.600z"/></svg><span id="count"></span></div>
+    <button id="menuBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+
+  <div id="banner" role="status"></div>
+  <div id="hand" hidden aria-hidden="true"><svg viewBox="0 0 48 56"><path d="M17 53c-4-6-12-13-13-19-1-4 4-6 7-3l5 5V9c0-6 9-6 9 0v14c1-4 8-3 8 1 2-3 8-2 8 2 2-2 6-1 6 3v10c0 7-3 10-4 14z"/></svg></div>
+
+  <footer id="dock">
+    <div id="coach" hidden><img src="assets/ui/driss-explique.webp" alt=""><p id="coachText"></p></div>
+    <button id="cta" class="btn" type="button"><span id="ctaText"></span></button>
+  </footer>
+
+  <section id="story" class="over" hidden role="dialog" aria-modal="true" tabindex="-1"></section>
+  <section id="sheet" class="over" hidden role="dialog" aria-modal="true" tabindex="-1"></section>
+  <section id="lesson" class="over" hidden role="dialog" aria-modal="true" tabindex="-1"></section>
+  <div id="boot"><img src="assets/deco/taxi-face.webp" alt=""><i><b id="bootBar"></b></i></div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

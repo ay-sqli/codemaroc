@@ -101,6 +101,33 @@ function play(name: Name) {
   src.start();
 }
 
+/** Petit moteur : deux oscillateurs filtrés dont la hauteur suit la vitesse du taxi. */
+function engine(seconds: number) {
+  const a = audio();
+  // Tant que l'apprenti n'a rien touché, le navigateur garde le son coupé : on n'empile pas de bruit en attente.
+  if (!a || a.state !== "running") return;
+  const now = a.currentTime;
+  const g = a.createGain();
+  const f = a.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.value = 520;
+  g.gain.setValueAtTime(0, now);
+  g.gain.linearRampToValueAtTime(0.13, now + 0.15);
+  g.gain.setValueAtTime(0.13, now + seconds * 0.7);
+  g.gain.linearRampToValueAtTime(0, now + seconds + 0.1);
+  f.connect(g).connect(a.destination);
+  for (const [type, k] of [["sawtooth", 1], ["square", 0.5]] as const) {
+    const o = a.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(58 * k, now);
+    o.frequency.linearRampToValueAtTime(132 * k, now + seconds * 0.45);
+    o.frequency.linearRampToValueAtTime(54 * k, now + seconds);
+    o.connect(f);
+    o.start(now);
+    o.stop(now + seconds + 0.12);
+  }
+}
+
 export const sfx = {
   correct: () => play("correct"),
   wrong: () => play("wrong"),
@@ -114,4 +141,6 @@ export const sfx = {
   horn: () => play("horn"),
   /** Tic-tac des 5 dernières secondes du chrono. */
   tick: () => play("tick"),
+  /** Moteur du taxi qui roule sur la carte pendant `seconds` secondes. */
+  engine,
 };

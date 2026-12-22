@@ -53,6 +53,8 @@ export interface GameState {
   lastBackup?: number;
   /** Date à laquelle le guide de démarrage a été terminé ou quitté. */
   onboarded?: number;
+  /** Scènes et bulles de la carte déjà vues : « driss », « zerbane », « guide » → date. */
+  story?: Record<string, number>;
 }
 
 export interface State {
@@ -234,6 +236,11 @@ export function setOnboarded() {
   set((s) => ({ ...s, game: { ...s.game, onboarded: s.game.onboarded ?? Date.now() } }));
 }
 
+/** Une scène de l'histoire (ou une bulle d'aide) de la carte a été vue : elle ne reviendra pas d'elle-même. */
+export function markStory(id: string) {
+  set((s) => ({ ...s, game: { ...s.game, story: { ...s.game.story, [id]: Date.now() } } }));
+}
+
 export function setGameSound(sound: boolean) {
   set((s) => ({ ...s, game: { ...s.game, sound } }));
 }
@@ -345,6 +352,7 @@ export function mergeStates(a: State, b: State): State {
       comboDays: maxMap(a.game.comboDays, b.game?.comboDays),
       lastBackup: Math.max(a.game.lastBackup ?? 0, b.game?.lastBackup ?? 0) || undefined,
       onboarded: Math.max(a.game.onboarded ?? 0, b.game?.onboarded ?? 0) || undefined,
+      story: maxMap(a.game.story, b.game?.story),
     },
   };
 }
