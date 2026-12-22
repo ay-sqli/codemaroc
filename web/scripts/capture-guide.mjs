@@ -155,7 +155,7 @@ async function seed() {
       v: 1, answers, srs, exams, days, flags: {},
       read: { [slug]: now - 3 * DAY, "02_dangers_priorites": now - DAY },
       settings: { dailyGoal: 40, timer: true, autoAudio: false, theme: "system" },
-      game: { done, xp: 185, xpDays: { [iso(0)]: 35 }, lessonDays: { [iso(0)]: 2 }, comboDays: { [iso(0)]: 7 }, sound: false, onboarded: now, story: { driss: now, zerbane: now, guide: now } },
+      game: { done, xp: 185, xpDays: { [iso(0)]: 35 }, lessonDays: { [iso(0)]: 2 }, comboDays: { [iso(0)]: 7 }, sound: true, onboarded: now, story: { driss: now, zerbane: now, guide: now } },
     };
     const put = await fetch("/api/progress/", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state }) });
     if (!put.ok) throw new Error("progress " + put.status);

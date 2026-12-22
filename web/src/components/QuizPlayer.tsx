@@ -12,6 +12,7 @@ import { schemaTitle } from "@/lib/schemaMeta";
 import { useLang, type Lang } from "@/lib/i18n";
 import { SchemaModal, SCHEMAS } from "./schemas";
 import { RichText } from "./RichText";
+import { sfx } from "./game/sounds";
 import { Badge, Button, Callout, ChoiceOption, Input, ProgressBar, cx } from "./ui";
 
 export interface QuizResult {
@@ -52,7 +53,7 @@ function AudioButton({ src, auto }: { src: string; auto: boolean }) {
   return (
     <>
       <audio ref={ref} src={src} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} preload="none" />
-      <Button variant="secondary" size="sm" icon={playing ? <Pause className="size-4" /> : <Volume2 className="size-4" />} onClick={() => (playing ? ref.current?.pause() : ref.current?.play())}>
+      <Button variant="secondary" size="sm" data-sound="none" icon={playing ? <Pause className="size-4" /> : <Volume2 className="size-4" />} onClick={() => (playing ? ref.current?.pause() : ref.current?.play())}>
         {playing ? t("Pause", "إيقاف مؤقت") : t("Écouter la question", "استمع إلى السؤال")}
       </Button>
     </>
@@ -187,7 +188,11 @@ export function QuizPlayer({
           setI(i + 1);
           setPicked([]);
         }
-      } else setChecked(true);
+      } else {
+        if (ok) sfx.correct();
+        else sfx.wrong();
+        setChecked(true);
+      }
     },
     [q, picked, results, mode, i, questions.length, onFinish],
   );
@@ -225,9 +230,13 @@ export function QuizPlayer({
   useEffect(() => {
     if (timed && clock.q === i && clock.left <= 0) submit(picked.length === 0);
   }, [clock, i, timed, submit, picked.length]);
+  useEffect(() => {
+    if (timed && clock.q === i && clock.left > 0 && clock.left <= 5) sfx.tick();
+  }, [clock, i, timed]);
 
   const toggle = (k: number) => {
     if (checked) return;
+    sfx.tap();
     setPicked((p) => (q.multi ? (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]) : [k]));
   };
 

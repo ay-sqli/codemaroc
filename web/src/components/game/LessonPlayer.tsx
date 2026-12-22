@@ -20,7 +20,7 @@ import { preloadSounds, sfx } from "./sounds";
 import { GameIcon } from "./GameIcon";
 import { VOYANT_UNITS, Voyants } from "./Voyants";
 import { RoadScene } from "./RoadScene";
-import { Stars } from "./carte/panels";
+import { STAR_GAP, Stars } from "./carte/panels";
 import { starsFor } from "./carte/trip";
 import { RichText } from "@/components/RichText";
 
@@ -123,6 +123,7 @@ function AudioButton({ src, auto }: { src: string; auto: boolean }) {
       <audio ref={ref} src={src} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} preload="none" />
       <button
         onClick={() => (playing ? ref.current?.pause() : ref.current?.play())}
+        data-sound="none"
         className="duo-btn duo-btn-blue !min-h-14 !rounded-[16px] !px-4 normal-case tracking-normal"
         aria-label={t("Écouter la question", "استمع إلى السؤال")}
       >
@@ -356,9 +357,10 @@ export function LessonPlay({
       const ok = !timedOut && isCorrect(q, picked);
       recordAnswer(q.id, ok, q.chapter);
       if (ok) {
-        sfx.correct();
-        setCorrect((c) => new Set(c).add(q.id));
         const nc = combo + 1;
+        sfx.correct(nc);
+        if (nc === 3 || nc % 5 === 0) setTimeout(sfx.combo, 260);
+        setCorrect((c) => new Set(c).add(q.id));
         setCombo(nc);
         setBestCombo((b) => Math.max(b, nc));
       } else {
@@ -655,6 +657,9 @@ function StatBox({ label, value, color, icon: Icon }: { label: string; value: st
   );
 }
 
+/** Les étoiles arrivent après le son de fin d'étape (ms). */
+const STARS_AT = 700;
+
 export function LessonEnd({
   node, won, stats, xp, hasNext, onContinue, onNext, onRetry, onReview,
 }: {
@@ -672,14 +677,17 @@ export function LessonEnd({
   const answered = stats.correct + stats.mistakes;
   const acc = answered ? Math.round((stats.correct / answered) * 100) : 0;
   const time = `${Math.floor(stats.seconds / 60)}:${String(stats.seconds % 60).padStart(2, "0")}`;
+  const stars = won && node.kind !== "summit" ? starsFor(node, answered ? stats.correct / answered : 1) : 0;
   useEffect(() => {
     if (!won) return sfx.fail();
     if (node.kind === "summit") sfx.summit();
     else if (node.kind === "challenge") sfx.chest();
     else sfx.complete();
-    // Sans-faute : klaxon joyeux à deux tons.
-    if (stats.mistakes === 0) setTimeout(() => sfx.horn(), 900);
-  }, [won, stats.mistakes, node.kind]);
+    // Une note par étoile, puis le klaxon joyeux du sans-faute.
+    const timers = Array.from({ length: stars }, (_, k) => setTimeout(() => sfx.star(k), STARS_AT + k * STAR_GAP));
+    if (stats.mistakes === 0) timers.push(setTimeout(sfx.horn, STARS_AT + stars * STAR_GAP + 350));
+    return () => timers.forEach(clearTimeout);
+  }, [won, stars, stats.mistakes, node.kind]);
 
   const title = won
     ? node.kind === "summit"
@@ -703,7 +711,7 @@ export function LessonEnd({
           size={200}
           className="duo-mascot-in"
         />
-        {won && node.kind !== "summit" && <Stars n={starsFor(node, answered ? stats.correct / answered : 1)} size={46} className="mt-5" />}
+        {stars > 0 && <Stars n={stars} size={46} appear={STARS_AT} className="mt-5" />}
         <h1 className={cx("duo-h text-[30px] leading-tight", won && node.kind !== "summit" ? "mt-2" : "mt-6", won ? "!text-[var(--duo-yellow-d)]" : "!text-[var(--duo-red)]")}>{title}</h1>
         <p className="mt-2 max-w-md text-[16px] font-[600] text-[var(--duo-muted)]">
           {won

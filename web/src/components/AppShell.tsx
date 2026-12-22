@@ -10,6 +10,7 @@ import { useGuide } from "@/lib/guide";
 import { setupOffline } from "@/lib/offline";
 import { ImageZoom } from "./ImageZoom";
 import { GameShell } from "./game/GameShell";
+import { clickSounds, preloadSounds } from "./game/sounds";
 import { CloudSync } from "./CloudSync";
 import { NavTracker } from "./BackButton";
 import { AuthScreen } from "./auth/AuthScreen";
@@ -50,6 +51,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => setupOffline(), []);
   const admin = path.startsWith("/admin");
   const bare = path.startsWith("/lecon");
+  const playing = status === "user" && !admin;
+  // Sons des boutons, dans toute l'application sauf le back-office.
+  useEffect(() => {
+    if (!playing) return;
+    const id = setTimeout(preloadSounds, 1200);
+    const stop = clickSounds();
+    return () => {
+      clearTimeout(id);
+      stop();
+    };
+  }, [playing]);
 
   let body: React.ReactNode;
   if (admin) body = children;

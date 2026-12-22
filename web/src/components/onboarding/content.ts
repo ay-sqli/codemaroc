@@ -272,7 +272,7 @@ export const CHAPTERS: Chapter[] = [
           { ic: "xp", t: ["**+10 XP** pour une étape réussie, **+5** de plus si tu ne fais aucune erreur, **+5** quand tu en refais une.", "**‎+10 XP** لكل مرحلة ناجحة، و**‎+5** إضافية بدون أي خطأ، و**‎+5** عند إعادة مرحلة."] },
           { ic: "permis", t: ["**Permis suspendu ?** Pas de panique : relis le cours express et réessaie, autant de fois que tu veux.", "**رخصة موقوفة ؟** لا تقلق: أعد قراءة الدرس السريع وحاول مجددا، كما تشاء من المرات."] },
           { ic: "phone", t: ["Téléphone éteint ou page fermée ? Rouvre l'étape : le bouton **Reprendre** te ramène à la même question.", "انطفأ الهاتف أو أُغلقت الصفحة ؟ أعد فتح المرحلة: زر **استأنف** يعيدك إلى السؤال نفسه."] },
-          { ic: "sound", t: ["Sur ordinateur, l'icône du haut-parleur coupe ou active les sons.", "على الحاسوب، أيقونة مكبر الصوت تكتم الأصوات أو تشغلها."] },
+          { ic: "sound", t: ["Envie de silence ? Coupe les sons dans **Plus** sur téléphone, avec le haut-parleur en bas du menu sur ordinateur.", "تريد الهدوء ؟ اكتم الأصوات من **المزيد** على الهاتف، وبأيقونة مكبر الصوت أسفل القائمة على الحاسوب."] },
         ],
       },
     ],

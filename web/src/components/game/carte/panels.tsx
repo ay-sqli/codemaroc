@@ -17,18 +17,22 @@ import css from "./carte.module.css";
 
 /** Panneaux qui s'ouvrent au-dessus de la carte : fiche d'étape, itinéraire du voyage, scènes d'histoire. */
 
-export function Stars({ n, size = 34, className }: { n: number; size?: number; className?: string }) {
+/** `appear` : les étoiles gagnées arrivent une à une (décalage en ms de la première). */
+export function Stars({ n, size = 34, className, appear }: { n: number; size?: number; className?: string; appear?: number }) {
   const { t } = useLang();
   return (
     <span className={cx("inline-flex items-center gap-1", className)} role="img" aria-label={t(`${n} étoile${n > 1 ? "s" : ""} sur 3`, `${n} من 3 نجوم`)}>
       {[0, 1, 2].map((i) => (
-        <svg key={i} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+        <svg key={i} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className={appear !== undefined && i < n ? "duo-pop-in" : undefined} style={appear !== undefined ? { animationDelay: `${appear + i * STAR_GAP}ms` } : undefined}>
           <path d={STAR_PATH} fill={i < n ? "#f7b91c" : "#e4dccb"} stroke={i < n ? "#a86a00" : "#b7ac96"} strokeWidth="1.3" strokeLinejoin="round" />
         </svg>
       ))}
     </span>
   );
 }
+
+/** Écart entre deux étoiles qui apparaissent à la fin d'une étape (ms). */
+export const STAR_GAP = 260;
 
 /** Fenêtre posée en bas de l'écran (téléphone) ou au centre (grand écran). */
 export function Sheet({ title, onClose, children, tall }: { title: string; onClose: () => void; children: ReactNode; tall?: boolean }) {
@@ -231,10 +235,14 @@ export function Scene({ id, later, onEnd }: { id: SceneId; later?: boolean; onEn
   const lines = (later && sc.later ? sc.later : sc.start)[lang];
   useEffect(() => {
     box.current?.focus({ preventScroll: true });
-    if (id === "zerbane") sfx.horn();
+    if (id !== "zerbane") return;
+    // Zerbane arrive en trombe, puis klaxonne.
+    sfx.rush();
+    const horn = setTimeout(sfx.horn, 850);
+    return () => clearTimeout(horn);
   }, [id]);
   const next = () => {
-    sfx.tap();
+    sfx.pop();
     if (i + 1 < lines.length) setI(i + 1);
     else onEnd();
   };

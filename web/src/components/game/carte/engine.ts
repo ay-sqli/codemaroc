@@ -404,7 +404,12 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Options) {
       if (signs[i]) signs[i].pop = performance.now();
       const lamp = lamps.get(i);
       if (lamp) Object.assign(lamp, { tex: tex.get("feu-vert") ?? lamp.tex, w: 34 });
-      sfx.tap();
+      // Une seule étape gagnée : ses étoiles tintent une à une. Plusieurs d'un coup : une note par panneau.
+      const won = progress.cur - before === 1 ? progress.stars[i] : 1;
+      for (let k = 0; k < won; k++) {
+        sfx.star(won > 1 ? k : Math.min(2, i - before));
+        if (k < won - 1) await wait(150);
+      }
       await wait(calm ? 0 : 260);
     }
     if (dead) return;
@@ -462,6 +467,8 @@ export function createEngine(canvas: HTMLCanvasElement, opts: Options) {
     const away = !api.following && Math.abs(api.focus - camOnTaxi()) > 230;
     const mode: Mode = taxi.busy ? "busy" : away ? "back" : "play";
     const place = trip.placeOf[seen];
+    // Petit cran quand on fait défiler la route au doigt.
+    if (seen !== view.step && view.step >= 0 && !api.following && !taxi.busy) sfx.notch();
     if (seen !== view.step || mode !== view.mode || place !== view.place) opts.onView((view = { place, step: seen, mode }));
   }
 

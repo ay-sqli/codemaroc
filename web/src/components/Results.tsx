@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, ChevronDown, NotebookPen, RotateCcw, XCircle } from "lucide-react";
 import type { QuizResult } from "./QuizPlayer";
 import { Correction, qText } from "./QuizPlayer";
@@ -9,6 +9,7 @@ import { countLabel, useLang } from "@/lib/i18n";
 import { getChapter, nameOf } from "@/lib/courses";
 import { Badge, Button, ButtonLink, ModuleIcon, ProgressRing, cx } from "./ui";
 import { asset } from "@/lib/base";
+import { sfx } from "./game/sounds";
 
 export function Results({
   results, seconds, exam, onRestart,
@@ -22,6 +23,10 @@ export function Results({
   const pct = total ? (ok / total) * 100 : 0;
   const pass = exam ? ok >= Math.ceil(total * 0.8) : pct >= 80;
   const wrong = results.filter((r) => !r.ok);
+  useEffect(() => {
+    if (pass) (exam ? sfx.summit : sfx.complete)();
+    else if (exam) sfx.fail();
+  }, [pass, exam]);
 
   // Chapitres où se concentrent les erreurs
   const weak = useMemo(() => {

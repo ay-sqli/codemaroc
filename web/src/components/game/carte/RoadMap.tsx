@@ -135,12 +135,12 @@ function MapView({ path }: { path: GamePath }) {
   const pick = (i: number) => {
     if (lead && i !== cur) return;
     if (i > cur && !game.done[trip.nodes[i].id]) {
-      sfx.wrong();
+      sfx.locked();
       engine.current?.shake(i);
       const same = cur < N && trip.unitOf[i] === trip.unitOf[cur];
       return say(same ? t(`Termine d'abord l'étape ${trip.nodes[cur].index}`, `أكمل المرحلة ${trip.nodes[cur].index} أولا`) : t("Termine d'abord les étapes précédentes", "أكمل المراحل السابقة أولا"));
     }
-    sfx.tap();
+    sfx.pop();
     if (lead) return launch(i);
     setPanel({ k: "step", i });
   };
@@ -148,11 +148,14 @@ function MapView({ path }: { path: GamePath }) {
   const onStep = useEffectEvent(pick);
   const onArrive = useEffectEvent((step: number, before: number) => {
     write(TAXI_KEY, String(step));
-    if (step >= N) return say(t("Bravo, tu as terminé tout le voyage !", "أحسنت، أنهيت الرحلة كلها !"), 6000);
+    if (step >= N) {
+      sfx.summit();
+      return say(t("Bravo, tu as terminé tout le voyage !", "أحسنت، أنهيت الرحلة كلها !"), 6000);
+    }
     const place = trip.places[trip.placeOf[step]];
     const unit = trip.unitOf[step];
     if (trip.placeOf[Math.min(before, N - 1)] !== place.i) {
-      sfx.summit();
+      sfx.city();
       say(place.hello[lang], 4200);
     } else if (unit && unit !== trip.unitOf[before]) say(nameOf(unit.chapter, lang), 3400);
     else if (before === 0) say(t("Fais glisser la route pour voir la suite", "اسحب الطريق لترى ما ينتظرك"), 4200);
@@ -237,15 +240,22 @@ function MapView({ path }: { path: GamePath }) {
     if (sc.go !== undefined) return launch(sc.go, true);
     if (sc.id === "driss") {
       engine.current?.setPaused(false);
+      sfx.city();
       await engine.current?.tour();
-      if (cur === 0) setLead(true);
+      if (cur === 0) {
+        setLead(true);
+        sfx.pop();
+      }
     }
   };
   // Une fois la première étape réussie, Driss propose le guide complet de l'application (une seule fois).
   const offer = ready && known && cur > 0 && view.mode === "play" && !game.onboarded && !!game.story?.driss && !game.story?.guide && !scene && !panel;
   useEffect(() => {
     if (!offer) return;
-    const id = setTimeout(() => setInvite(true), 2600);
+    const id = setTimeout(() => {
+      setInvite(true);
+      sfx.pop();
+    }, 2600);
     return () => clearTimeout(id);
   }, [offer]);
 
@@ -305,18 +315,18 @@ function MapView({ path }: { path: GamePath }) {
       <div ref={world} />
       <button
         className={css.sunButton}
+        data-sound="switch"
         aria-label={t("Changer le moment de la journée", "تغيير وقت اليوم")}
         onClick={() => {
           const l = LIGHTS[(LIGHTS.indexOf(light) + 1) % 3];
           write(LIGHT_KEY, l);
           setLight(l);
-          sfx.tap();
         }}
       />
 
       {/* Lieu et unité regardés */}
       <div className="absolute left-1/2 top-2.5 flex w-[min(620px,calc(100%-20px))] -translate-x-1/2 items-center gap-2">
-        <button onClick={() => setPanel({ k: "trip" })} data-map-place="" className={cx(card, "min-w-0 flex-1 gap-2 px-4 text-start")}>
+        <button onClick={() => setPanel({ k: "trip" })} data-map-place="" data-sound="open" className={cx(card, "min-w-0 flex-1 gap-2 px-4 text-start")}>
           <span className="min-w-0 flex-1">
             <span className="duo-h block text-[17px] leading-tight">{place.name[lang]}</span>
             <span className="block truncate text-[13px] font-[600] leading-snug text-[var(--duo-muted)]">{unit ? nameOf(unit.chapter, lang) : t("L'examen final", "الامتحان النهائي")}</span>
@@ -332,6 +342,7 @@ function MapView({ path }: { path: GamePath }) {
         <button
           onClick={() => setPanel({ k: "goals" })}
           data-map-goals=""
+          data-sound="coins"
           aria-label={t(`Défis du jour : ${won} sur ${quests.length}. Badges et sauvegarde.`, `تحديات اليوم: ${won} من ${quests.length}. الشارات والحفظ.`)}
           className={cx(card, "relative w-[52px] shrink-0 justify-center xl:hidden")}
         >
@@ -386,11 +397,10 @@ function MapView({ path }: { path: GamePath }) {
             <button
               onClick={() => {
                 if (view.mode === "back") {
-                  sfx.tap();
+                  sfx.fly();
                   return engine.current?.home();
                 }
                 if (cur >= N) return setPanel({ k: "trip" });
-                sfx.tap();
                 launch(cur);
               }}
               disabled={view.mode === "busy"}
@@ -425,6 +435,7 @@ function MapView({ path }: { path: GamePath }) {
             cur={cur}
             onPick={(i) => {
               setPanel(null);
+              sfx.fly();
               if (i === cur) engine.current?.home();
               else engine.current?.lookAt(i);
             }}

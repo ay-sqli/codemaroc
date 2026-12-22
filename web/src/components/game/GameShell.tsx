@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { BookOpen, CircleHelp, ClipboardCheck, Ellipsis, Gauge, LayoutDashboard, Lightbulb, Map as MapIcon, NotebookPen, PanelLeftClose, PanelLeftOpen, Shapes, ShieldCheck, Target, CircleUserRound, CloudCheck, Download, Upload, X } from "lucide-react";
+import { BookOpen, CircleHelp, ClipboardCheck, Ellipsis, Gauge, LayoutDashboard, Lightbulb, Map as MapIcon, NotebookPen, PanelLeftClose, PanelLeftOpen, Shapes, ShieldCheck, Target, CircleUserRound, CloudCheck, Download, Upload, Volume2, VolumeX, X } from "lucide-react";
 import { useSession } from "@/lib/session";
 import { openGuide } from "@/lib/guide";
 import { useSyncStatus } from "@/components/CloudSync";
-import { downloadBackup, importState, streak, today, useStore } from "@/lib/store";
+import { downloadBackup, importState, setGameSound, streak, today, useStore } from "@/lib/store";
 import { useBank } from "@/lib/questions";
 import { buildPath, dailyQuests, type GamePath } from "@/lib/game";
 import type { GameState } from "@/lib/store";
@@ -16,6 +16,7 @@ import { cx } from "@/components/ui";
 import { LangSwitch, Wordmark } from "@/components/Chrome";
 import { OfflineBadge } from "@/components/OfflineBadge";
 import { GameIcon, type IconName } from "./GameIcon";
+import { preloadSounds } from "./sounds";
 
 /** Menu latéral fermé ou ouvert, mémorisé dans le navigateur. */
 const MENU_KEY = "codemaroc-menu-ferme";
@@ -354,6 +355,18 @@ export function GameShell({ children }: { children: React.ReactNode }) {
   // Sur téléphone, tout ce qui n'a pas d'onglet passe par le menu « Plus ».
   const more = nav.filter((n) => !mobile.includes(n));
   const [moreOpen, setMoreOpen] = useState(false);
+  const sound = useStore((s) => s.game.sound);
+  const toggleSound = () => {
+    setGameSound(!sound);
+    if (!sound) preloadSounds();
+  };
+  const SoundIcon = sound ? Volume2 : VolumeX;
+  const soundLabel = sound ? t("Couper les sons", "كتم الأصوات") : t("Activer les sons", "تشغيل الأصوات");
+  const soundButton = (
+    <button onClick={toggleSound} title={soundLabel} aria-label={soundLabel} data-sound="switch" className="grid size-10 place-items-center rounded-[12px] text-[var(--duo-muted)] hover:bg-[var(--duo-snow)]">
+      <SoundIcon className="size-5" strokeWidth={2.4} />
+    </button>
+  );
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, "")));
   const moreActive = more.some((n) => active(n.href));
   // Le parcours a sa colonne de droite (chiffres, défis du jour) ; les autres pages prennent toute la largeur.
@@ -421,11 +434,13 @@ export function GameShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="mt-3 border-t-2 border-[var(--duo-grey)] pt-3">
           <ProfileChip active={active("/profil/")} wide={!closed} />
-          <div className={cx("hidden px-3 pt-1", wide("lg:block"))}>
+          <div className={cx("hidden items-center justify-between ps-3 pt-1", wide("lg:flex"))}>
             <LangSwitch className="px-0" />
+            {soundButton}
           </div>
           {/* Barre d'icônes : la langue se change avec le globe seul. */}
           <LangSwitch className={cx("mt-1 w-full justify-center px-0 hover:bg-[var(--duo-snow)] [&>span]:hidden", wide("lg:hidden"))} />
+          <div className={cx("grid place-items-center", wide("lg:hidden"))}>{soundButton}</div>
         </div>
       </aside>
 
@@ -471,7 +486,7 @@ export function GameShell({ children }: { children: React.ReactNode }) {
             {!!badge && <span className="absolute end-[22%] top-1.5 grid min-w-5 place-items-center rounded-full bg-[var(--duo-red)] px-1 text-[11px] text-white">{badge}</span>}
           </Link>
         ))}
-        <button onClick={() => setMoreOpen(true)} aria-label={t("Plus", "المزيد")} aria-expanded={moreOpen} className="relative grid place-items-center py-2.5">
+        <button onClick={() => setMoreOpen(true)} data-sound="open" aria-label={t("Plus", "المزيد")} aria-expanded={moreOpen} className="relative grid place-items-center py-2.5">
           <span className={cx("grid size-11 place-items-center rounded-[12px] border-2", moreActive || moreOpen ? "border-[#84d8ff] bg-[var(--duo-blue-50)] text-[var(--duo-blue)]" : "border-transparent text-[var(--duo-muted)]")}>
             <Ellipsis className="size-6" strokeWidth={2.6} />
           </span>
@@ -507,6 +522,9 @@ export function GameShell({ children }: { children: React.ReactNode }) {
               className="mt-2 flex h-14 w-full items-center gap-2.5 rounded-[14px] bg-[var(--duo-blue-50)] px-3 text-[14px] font-[800] text-[var(--duo-blue)]"
             >
               <CircleHelp className="size-6 shrink-0" strokeWidth={2.2} /> {t("Guide de l'application", "دليل التطبيق")}
+            </button>
+            <button data-more-sound="" data-sound="switch" onClick={toggleSound} className="mt-2 flex h-14 w-full items-center gap-2.5 rounded-[14px] border-2 border-[var(--duo-grey)] px-3 text-[14px] font-[800] text-[var(--duo-ink)]">
+              <SoundIcon className="size-6 shrink-0" strokeWidth={2.2} /> {soundLabel}
             </button>
           </div>
         </div>
