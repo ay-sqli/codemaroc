@@ -35,7 +35,7 @@ export function MascotSays({ children, pose, size = 110 }: { children: ReactNode
   return (
     <div className="flex items-end gap-2">
       <Mascot pose={pose} size={size} className="duo-mascot-in shrink-0" />
-      <div className="duo-card relative mb-5 !rounded-[18px] px-4 py-3 text-[15px] font-[600] text-[var(--duo-ink)]">
+      <div className="duo-card relative mb-5 !rounded-[16px] px-4 py-3 text-[15px] font-[600] text-[var(--duo-ink)]">
         <span className="absolute -start-[9px] bottom-4 size-4 rotate-45 border-b-2 border-s-2 border-[var(--duo-grey)] bg-white rtl:-rotate-45" />
         {children}
       </div>

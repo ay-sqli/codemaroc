@@ -60,6 +60,8 @@ export function withPictos(html: string, lang: Lang, max = 3) {
         const start = m.index;
         const end = start + m[0].length;
         if (taken.some((t) => start < t.end && end > t.start)) continue;
+        // Nom composé (« camion-benne », « شاحنة النفايات ») : pas d'image au milieu, ni la mauvaise image.
+        if (/^(?:-\p{L}| النفايات)/u.test(part.slice(end))) continue;
         taken.push({ start, end, url: e.url, text: m[0] });
         used.add(url);
         left--;

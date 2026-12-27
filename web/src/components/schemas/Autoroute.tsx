@@ -138,7 +138,7 @@ export default function Autoroute() {
                 ["Roule toujours sur la voie de droite ; les autres voies servent à dépasser.", "سر دائما في المسلك الأيمن؛ المسالك الأخرى للتجاوز فقط."],
                 ["Interdits : demi-tour, marche arrière, rouler sur la bande d'arrêt d'urgence.", "ممنوع: نصف الدورة، الرجوع إلى الخلف، السير على شريط التوقف العاجل."],
               ].map(([fr, ar]) => (
-                <li key={fr} className="rounded-[14px] border-2 border-line bg-white p-3">
+                <li key={fr} className="rounded-[12px] border-2 border-line bg-white p-3">
                   {lang === "ar" ? ar : fr}
                 </li>
               ))}
@@ -150,13 +150,13 @@ export default function Autoroute() {
                 ["Ralentis, choisis ta voie, arrête-toi à la barrière et attends qu'elle se lève.", "خفف السرعة، اختر مسلكك، توقف عند الحاجز وانتظر حتى يرتفع."],
                 ["Repars doucement : d'autres véhicules sortent des voies voisines.", "انطلق بهدوء: مركبات أخرى تخرج من المسالك المجاورة."],
               ].map(([fr, ar]) => (
-                <li key={fr} className="rounded-[14px] border-2 border-line bg-white p-3">
+                <li key={fr} className="rounded-[12px] border-2 border-line bg-white p-3">
                   {lang === "ar" ? ar : fr}
                 </li>
               ))}
             </ul>
           )}
-          <div className="rounded-[16px] border-2 border-line bg-white p-3">
+          <div className="surface p-3">
             <p className="mb-2 text-[14px] font-[800]">{t("Vitesses maximales", "السرعات القصوى")}</p>
             <ul className="space-y-1.5">
               {LIMITS.map(([v, fr, ar]) => (
@@ -170,7 +170,7 @@ export default function Autoroute() {
           </div>
         </div>
       </div>
-      <div className="rounded-[16px] border-2 border-line bg-white p-3">
+      <div className="surface p-3">
         <p className="mb-2 text-[14px] font-[800] text-[#e74c3c]">{t("Interdits sur l'autoroute", "ممنوعون من الطريق السيار")}</p>
         <ul className="grid grid-cols-4 gap-2 sm:grid-cols-7">
           {BANNED.map((b) => (
@@ -179,7 +179,7 @@ export default function Autoroute() {
                 <img src={vehicleSrc(b.v)} alt="" className="h-14 w-auto" />
                 <span className="absolute inset-0 m-auto h-[3px] w-[130%] -translate-x-[12%] rotate-[-35deg] self-center rounded bg-[#e74c3c]" style={{ top: "50%" }} />
               </span>
-              <span className="mt-1 block text-[11px] font-[700] leading-tight text-muted">{lang === "ar" ? b.ar : b.fr}</span>
+              <span className="mt-1 block text-[12px] font-[700] leading-tight text-muted">{lang === "ar" ? b.ar : b.fr}</span>
             </li>
           ))}
         </ul>

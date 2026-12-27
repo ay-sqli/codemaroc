@@ -7,7 +7,7 @@ import { CHAPTERS, MODULES, coverOf, ficheStats, moduleDesc, moduleOf, nameOf } 
 import { useStore } from "@/lib/store";
 import { countLabel, useLang } from "@/lib/i18n";
 import {
-  Badge, Breadcrumbs, Button, ChapterCover, Checkbox, Chip, EmptyState, ModuleIcon, PageHeader, ProductCard, cx,
+  AXIS_ILLUS, Badge, Breadcrumbs, Button, ChapterCover, Checkbox, Chip, EmptyState, Illustration, ModuleIcon, PageHeader, ProductCard,
 } from "@/components/ui";
 
 type Status = "all" | "unread" | "read" | "errors";
@@ -61,6 +61,11 @@ export function Catalog() {
     setQ("");
     router.replace("/cours/", { scroll: false });
   };
+  // Dans l'ordre du programme, les cours sont rangés par axe ; trié autrement, une seule grille.
+  const groups =
+    sort === "programme" && axes.length !== 1
+      ? MODULES.map((m) => ({ id: m.id, title: nameOf(m, lang), items: list.filter((c) => c.module === m.id) })).filter((g) => g.items.length)
+      : [{ id: axes[0] ?? "all", title: "", items: list }];
   const single = axes.length === 1 ? MODULES.find((m) => m.id === axes[0]) : null;
   const results = countLabel(lang, list.length, ["résultat"], ["نتيجة", "نتيجتان", "نتائج", "نتيجة"]);
   const statusLabels: Record<Status, string> = {
@@ -118,31 +123,27 @@ export function Catalog() {
         <aside className="hidden lg:block">{filters}</aside>
 
         <div className="min-w-0">
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <Button variant="secondary" size="sm" className="lg:hidden" icon={<SlidersHorizontal className="size-4" />} onClick={() => setFiltersOpen(true)}>
-              {t("Filtres", "التصفية")}
-            </Button>
+          <div className="mb-5 flex flex-wrap items-center gap-3">
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={t("Filtrer par titre…", "تصفية حسب العنوان…")}
-              className="h-9 min-w-0 flex-1 rounded-[12px] border-2 border-line-strong px-3 text-sm focus:border-brand focus:outline-none sm:max-w-xs"
+              placeholder={t("Chercher un cours…", "ابحث عن درس…")}
+              aria-label={t("Chercher un cours", "ابحث عن درس")}
+              className="h-11 min-w-0 rounded-[12px] border-2 border-line-strong bg-white px-3 text-base focus:border-brand focus:outline-none max-sm:w-full sm:w-72"
             />
-            <p className="text-sm text-muted">
-              <b className="font-semibold text-ink">{results}</b>
-            </p>
-            <label className="ms-auto flex items-center gap-2 text-sm text-muted">
-              {t("Trier par", "ترتيب حسب")}
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as Sort)}
-                className="h-9 rounded-[12px] border-2 border-line-strong bg-white px-2 text-sm font-semibold text-ink focus:border-brand focus:outline-none"
-              >
-                <option value="programme">{t("Ordre du programme", "ترتيب البرنامج")}</option>
-                <option value="az">{t("Titre (A → Z)", "العنوان (أ ← ي)")}</option>
-                <option value="errors">{t("Erreurs à revoir", "الأخطاء للمراجعة")}</option>
-              </select>
-            </label>
+            <Button variant="secondary" size="sm" className="lg:hidden" icon={<SlidersHorizontal className="size-4" />} onClick={() => setFiltersOpen(true)}>
+              {t("Filtres", "التصفية")}
+            </Button>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as Sort)}
+              aria-label={t("Trier par", "ترتيب حسب")}
+              className="ms-auto h-11 rounded-[12px] border-2 border-line-strong bg-white px-2 text-sm font-semibold text-ink focus:border-brand focus:outline-none"
+            >
+              <option value="programme">{t("Ordre du programme", "ترتيب البرنامج")}</option>
+              <option value="az">{t("Titre (A → Z)", "العنوان (أ ← ي)")}</option>
+              <option value="errors">{t("Erreurs à revoir", "الأخطاء للمراجعة")}</option>
+            </select>
           </div>
 
           {(axes.length > 0 || status !== "all") && (
@@ -160,6 +161,7 @@ export function Catalog() {
                   {statusLabels[status]}
                 </Chip>
               )}
+              <span className="text-sm text-muted">{results}</span>
               <button onClick={reset} className="link text-sm">
                 {t("Tout effacer", "مسح الكل")}
               </button>
@@ -167,40 +169,53 @@ export function Catalog() {
           )}
 
           {list.length ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
-              {list.map((c) => {
-                const st = ficheStats(c);
-                const err = errors.get(c.slug) ?? 0;
-                const mod = moduleOf(c.slug);
-                const idx = (mod?.chapters.findIndex((x) => x.slug === c.slug) ?? 0) + 1;
-                return (
-                  <ProductCard
-                    key={c.slug}
-                    href={`/cours/${c.slug}/`}
-                    square
-                    media={<ChapterCover module={c.module} img={coverOf(c)} />}
-                    eyebrow={
-                      <>
-                        <ModuleIcon id={c.module} size="xs" /> {mod ? nameOf(mod, lang) : ""} · {t("Chapitre", "الدرس")} {idx}
-                      </>
-                    }
-                    title={nameOf(c, lang)}
-                    meta={
-                      <span>
-                        {lang === "ar"
-                          ? `ملخص · ${countLabel("ar", st.sections, ["section"], ["قسم", "قسمان", "أقسام", "قسما"])} · ${st.minutes} د${c.nCards ? ` · ${c.nCards} علامة` : ""}`
-                          : `Fiche · ${st.sections} sections · ${st.minutes} min${c.nCards ? ` · ${c.nCards} panneaux` : ""}`}
+            <div className="space-y-10">
+              {groups.map((g) => (
+                <section key={g.id}>
+                  {g.title && (
+                    <h2 className="mb-4 flex items-center gap-3">
+                      <span className="relative block h-12 w-20 shrink-0 overflow-hidden rounded-[12px]">
+                        <Illustration name={AXIS_ILLUS[g.id]} />
                       </span>
-                    }
-                    footer={
-                      <div className={cx("flex flex-wrap gap-1.5", (read[c.slug] || err > 0) && "pt-2")}>
-                        {read[c.slug] && <Badge tone="success">{t("Lu", "مقروء")}</Badge>}
-                        {err > 0 && <Badge tone="error">{countLabel(lang, err, ["erreur"], ["خطأ", "خطآن", "أخطاء", "خطأ"])}</Badge>}
-                      </div>
-                    }
-                  />
-                );
-              })}
+                      <span className="min-w-0">
+                        <span className="t-h3 block">{g.title}</span>
+                        <span className="block text-sm font-normal text-muted">{countLabel(lang, g.items.length, ["chapitre"], ["درس", "درسان", "دروس", "درسا"])}</span>
+                      </span>
+                    </h2>
+                  )}
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                    {g.items.map((c) => {
+                      const st = ficheStats(c);
+                      const err = errors.get(c.slug) ?? 0;
+                      const mod = moduleOf(c.slug);
+                      const idx = (mod?.chapters.findIndex((x) => x.slug === c.slug) ?? 0) + 1;
+                      return (
+                        <ProductCard
+                          key={c.slug}
+                          href={`/cours/${c.slug}/`}
+                          tall
+                          media={<ChapterCover module={c.module} img={coverOf(c)} />}
+                          eyebrow={<span className="truncate">{g.title || single || !mod ? `${t("Chapitre", "الدرس")} ${idx}` : nameOf(mod, lang)}</span>}
+                          title={nameOf(c, lang)}
+                          meta={
+                            lang === "ar"
+                              ? `${st.minutes} د${c.nCards ? ` · ${c.nCards} علامة` : ""}`
+                              : `${st.minutes} min${c.nCards ? ` · ${c.nCards} panneaux` : ""}`
+                          }
+                          footer={
+                            (read[c.slug] || err > 0) && (
+                              <div className="flex flex-wrap gap-1.5 pt-2">
+                                {read[c.slug] && <Badge tone="success">{t("Lu", "مقروء")}</Badge>}
+                                {err > 0 && <Badge tone="error">{countLabel(lang, err, ["erreur"], ["خطأ", "خطآن", "أخطاء", "خطأ"])}</Badge>}
+                              </div>
+                            )
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
             </div>
           ) : (
             <EmptyState

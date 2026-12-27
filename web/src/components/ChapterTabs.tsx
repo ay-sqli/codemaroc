@@ -4,7 +4,7 @@ import { useState } from "react";
 import { BookText, GitBranch, Images, Target } from "lucide-react";
 import { MindMap } from "./MindMap";
 import { SignGallery } from "./SignGallery";
-import { ButtonLink, Callout, Tabs } from "./ui";
+import { ButtonLink, Callout, cx } from "./ui";
 import { useLang } from "@/lib/i18n";
 
 type Tab = "fiche" | "mindmap" | "panneaux" | "quiz";
@@ -15,16 +15,33 @@ export function ChapterTabs({
   const { lang, t } = useLang();
   const [tab, setTab] = useState<Tab>("fiche");
   const items = [
-    { id: "fiche" as const, label: t("Fiche résumée", "الملخص"), icon: <BookText className="size-4" /> },
-    { id: "mindmap" as const, label: t("Mindmap", "الخريطة الذهنية"), icon: <GitBranch className="size-4" /> },
-    ...(hasCards ? [{ id: "panneaux" as const, label: t("Panneaux", "العلامات"), icon: <Images className="size-4" /> }] : []),
-    { id: "quiz" as const, label: t("Quiz", "الاختبار"), icon: <Target className="size-4" /> },
+    { id: "fiche" as const, label: t("Fiche", "الملخص"), Icon: BookText },
+    { id: "mindmap" as const, label: t("Mindmap", "الخريطة"), Icon: GitBranch },
+    ...(hasCards ? [{ id: "panneaux" as const, label: t("Panneaux", "العلامات"), Icon: Images }] : []),
+    { id: "quiz" as const, label: t("Quiz", "الاختبار"), Icon: Target },
   ];
   const name = lang === "ar" ? titleAr : title;
   return (
-    <div className="space-y-6">
-      <div className="sticky top-[68px] z-20 -mx-1 bg-white px-1 pt-1">
-        <Tabs items={items} value={tab} onChange={setTab} />
+    <div className="space-y-4">
+      {/* Onglets de même largeur : toujours tous visibles, même sur un petit téléphone */}
+      <div className="sticky top-14 z-20 -mx-4 bg-[var(--c-grey-50)] px-4 py-2 sm:mx-0 sm:px-0 md:top-0">
+        <div role="tablist" className="surface flex gap-1 !rounded-[16px] p-1">
+          {items.map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={cx(
+                "flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[12px] px-1 text-[12px] font-[800] leading-tight transition-colors sm:flex-row sm:gap-2 sm:text-[14px]",
+                tab === id ? "bg-brand text-white" : "text-muted hover:bg-panel hover:text-ink",
+              )}
+            >
+              <Icon className="size-[18px] shrink-0" strokeWidth={2.4} aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
       <div className={tab === "fiche" ? "" : "hidden"}>{children}</div>
       {tab === "mindmap" && <MindMap md={lang === "ar" ? md : mdFr} title={name} />}

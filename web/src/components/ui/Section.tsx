@@ -71,7 +71,7 @@ export function EmptyState({
   icon, title, desc, action, mascot = "thinking",
 }: { icon?: ReactNode; title: ReactNode; desc?: ReactNode; action?: ReactNode; mascot?: string | false }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-[24px] border-2 border-dashed border-line-strong bg-white px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-[20px] border-2 border-dashed border-line-strong bg-white px-6 py-10 text-center">
       {mascot ? (
         <img src={asset(`/mascot/${mascot}.webp`)} alt="" className="h-28 w-auto" />
       ) : (

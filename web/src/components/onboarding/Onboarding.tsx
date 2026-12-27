@@ -34,7 +34,7 @@ function PointRow({ p, text }: { p: Point; text: string }) {
   return (
     <li className="flex items-center gap-3 rounded-[16px] border-2 border-[var(--duo-grey)] bg-white p-3">
       {Icon ? (
-        <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-[var(--duo-blue-50)] text-[var(--duo-blue)]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[var(--duo-blue-50)] text-[var(--duo-blue)]">
           <Icon className="size-5" strokeWidth={2.3} />
         </span>
       ) : (
@@ -77,7 +77,7 @@ function ShotViewer({ shot, spots, active, onPick }: { shot: string; spots: Spot
       dir="ltr"
       className={cx(
         "relative mx-auto overflow-hidden border-[5px] border-[#1c2833] bg-white",
-        desktop ? "aspect-[16/10] w-full max-w-[640px] rounded-[14px]" : "h-[clamp(250px,42dvh,640px)] w-[min(76vw,300px)] rounded-[30px] md:h-[min(72dvh,640px)] md:w-[min(30vw,310px)]",
+        desktop ? "aspect-[16/10] w-full max-w-[640px] rounded-[12px]" : "h-[clamp(250px,42dvh,640px)] w-[min(76vw,300px)] rounded-[20px] md:h-[min(72dvh,640px)] md:w-[min(30vw,310px)]",
       )}
     >
       <div className="absolute inset-x-0 top-0 transition-transform duration-500 ease-out" style={{ transform: `translateY(${shift}px)`, height: imgH || undefined }}>
@@ -135,7 +135,7 @@ function ShotStep({ step, spot, setSpot }: { step: Extract<Step, { kind: "shot" 
           </p>
         )}
         {cur && (
-          <div key={cur.id} className="animate-pop mt-3 rounded-[18px] border-2 border-[#f5b041] bg-[#fef9e7] p-3.5 md:p-4">
+          <div key={cur.id} className="animate-pop mt-3 rounded-[16px] border-2 border-[#f5b041] bg-[#fef9e7] p-3.5 md:p-4">
             <p className="flex items-center gap-2 text-[17px] font-[800] leading-snug text-[var(--duo-ink)]">
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#f5b041] text-[13px] font-[900] text-[#3b2a06]">{spot + 1}</span>
               {p(cur.title)}

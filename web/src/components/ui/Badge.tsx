@@ -16,7 +16,7 @@ const tones: Record<Tone, string> = {
 /** Étiquette d'information courte (statut, type, compteur). */
 export function Badge({ tone = "neutral", icon, children, className }: { tone?: Tone; icon?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-1 rounded-[10px] px-2.5 py-0.5 text-xs font-[800] uppercase tracking-wide leading-5 rtl:tracking-normal", tones[tone], className)}>
+    <span className={cx("inline-flex items-center gap-1 rounded-[12px] px-2.5 py-0.5 text-xs font-[800] uppercase tracking-wide leading-5 rtl:tracking-normal", tones[tone], className)}>
       {icon}
       {children}
     </span>
@@ -27,7 +27,7 @@ export function Badge({ tone = "neutral", icon, children, className }: { tone?: 
 export function CountDot({ n, className }: { n: number; className?: string }) {
   if (!n) return null;
   return (
-    <span className={cx("inline-grid min-w-5 place-items-center rounded-full bg-ko px-1.5 text-[11px] font-[800] leading-5 text-white", className)}>
+    <span className={cx("inline-grid min-w-5 place-items-center rounded-full bg-ko px-1.5 text-[12px] font-[800] leading-5 text-white", className)}>
       {n > 99 ? "99+" : n}
     </span>
   );

@@ -26,7 +26,7 @@ export function AuthField({
   return (
     <label className="block">
       <span className="mb-1.5 block text-[14px] font-[700] text-ink">{label}</span>
-      <span className="flex h-[52px] items-center gap-2.5 rounded-[14px] border-2 border-line bg-white px-3.5 focus-within:border-[#2980b9]">
+      <span className="flex h-[52px] items-center gap-2.5 rounded-[12px] border-2 border-line bg-white px-3.5 focus-within:border-[#2980b9]">
         <Icon className="size-5 shrink-0 text-muted" aria-hidden="true" />
         <input
           type={isPw && !show ? "password" : isPw ? "text" : type}
@@ -101,8 +101,8 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
         </div>
 
         {/* Formulaire */}
-        <div className="mx-auto w-full max-w-[440px] rounded-[24px] border-2 border-line bg-white p-5 shadow-[0_5px_0_var(--c-grey-300)] sm:p-7">
-          <div className="mb-5 grid grid-cols-2 gap-1 rounded-[14px] bg-panel p-1" role="tablist">
+        <div className="mx-auto w-full max-w-[440px] surface p-5 sm:p-7">
+          <div className="mb-5 grid grid-cols-2 gap-1 rounded-[12px] bg-panel p-1" role="tablist">
             {(["register", "login"] as const).map((m) => (
               <button
                 key={m}
@@ -112,7 +112,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
                   setMode(m);
                   setError(null);
                 }}
-                className={cx("h-11 rounded-[11px] text-[14px] font-[800] transition-colors", mode === m ? "bg-white text-[#d92b2b] shadow-[0_2px_0_var(--c-grey-300)]" : "text-muted")}
+                className={cx("h-11 rounded-[12px] text-[14px] font-[800] transition-colors", mode === m ? "bg-white text-[#d92b2b] shadow-[0_2px_0_var(--c-grey-300)]" : "text-muted")}
               >
                 {m === "register" ? t("Créer un compte", "إنشاء حساب") : t("Se connecter", "تسجيل الدخول")}
               </button>

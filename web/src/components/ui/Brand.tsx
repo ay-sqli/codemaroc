@@ -25,21 +25,33 @@ export function ModuleIcon({ id, size = "sm", className }: { id: string; size?: 
 
 /**
  * Visuel de couverture d'un chapitre : la couleur de l'axe forme un cadre autour d'un grand
- * panneau blanc. Le fond blanc absorbe le détourage des images, l'image remplit tout le cadre
- * (object-cover) et garde ses vraies couleurs.
+ * panneau blanc. Un panneau du cours y est entier et centré ; une illustration remplit le cadre.
  * `compact` : cadre plus fin pour les petites vignettes.
  */
 export function ChapterCover({ module, img, className, compact = false }: { module: string; img?: string; className?: string; compact?: boolean }) {
   const m = MODULE_ICONS[module] ?? MODULE_ICONS["01"];
+  // Une scène illustrée remplit toute la carte ; un panneau reste entier, posé sur une plaque blanche.
+  if (img?.includes("/illus/")) {
+    return (
+      <div className={cx("relative size-full overflow-hidden", className)}>
+        <img src={img} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+      </div>
+    );
+  }
   return (
     <div
       className={cx("cover relative size-full overflow-hidden", className)}
       style={{ "--cover-from": m.from, "--cover-to": m.to } as React.CSSProperties}
     >
-      <span className={cx("absolute grid place-items-center overflow-hidden bg-white", compact ? "inset-1 rounded-[9px]" : "inset-2.5 rounded-[12px]")}>
+      <span className={cx("absolute grid place-items-center overflow-hidden bg-white", compact ? "inset-1 rounded-[8px]" : "inset-2.5 rounded-[12px]")}>
         {img ? (
           // Position absolue : la taille naturelle de l'image ne peut pas agrandir le cadre.
-          <img src={img} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+          <img
+            src={img}
+            alt=""
+            loading="lazy"
+            className={cx("absolute", img.includes("/media/") ? "inset-[7%] size-[86%] object-contain" : "inset-0 size-full object-cover")}
+          />
         ) : (
           <m.Icon className={cx("size-1/2", m.ink)} strokeWidth={1.75} />
         )}

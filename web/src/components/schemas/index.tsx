@@ -1,9 +1,6 @@
 "use client";
 
 import type { ComponentType } from "react";
-import {
-  Ambulance, Ban, Car, CircleParking, CloudRain, Milestone, Mountain, TrainFront, Flame, Gauge, Hash, Lightbulb, Ruler, ShieldAlert, Shapes, Siren, Split, Triangle, Waves, Wine, type LucideIcon,
-} from "lucide-react";
 import { Modal } from "@/components/ui";
 import { SCHEMA_META, schemaDesc, schemaForChapter, schemaTitle, type SchemaMeta } from "@/lib/schemaMeta";
 import { useLang } from "@/lib/i18n";
@@ -54,30 +51,6 @@ export const SCHEMAS: Record<string, SchemaDef> = Object.fromEntries(
 );
 
 export { schemaForChapter };
-
-/** Icônes du design system (remplacent les emojis des schémas). */
-export const SCHEMA_ICONS: Record<string, LucideIcon> = {
-  priorite: Triangle,
-  giratoire: Split,
-  distance: Ruler,
-  vitesses: Gauge,
-  sanctions: Ban,
-  points: Hash,
-  feux: Lightbulb,
-  marquage: Waves,
-  formes: Shapes,
-  hierarchie: ShieldAlert,
-  depassement: Car,
-  stationnement: CircleParking,
-  alcool: Wine,
-  energie: Flame,
-  pas: Siren,
-  etat: CloudRain,
-  usagers: Ambulance,
-  passage: TrainFront,
-  autoroute: Milestone,
-  tunnel: Mountain,
-};
 
 export function SchemaModal({ id, onClose }: { id: string; onClose: () => void }) {
   const { lang, t } = useLang();

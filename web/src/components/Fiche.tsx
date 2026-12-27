@@ -5,6 +5,8 @@ import { enrich, illustrationFor } from "@/lib/illustrate";
 import { T, type Lang } from "@/lib/i18n";
 import { escapeHtml, withPictos } from "@/lib/pictos";
 import tablesFr from "@/data/tables_fr.json";
+import mediaRatio from "@/data/media_ratio.json";
+import { FigureBody, FigureGrid, Frame, figureCard, shapeOf } from "@/components/ui/Figure";
 
 /**
  * Fiche de cours lisible : une carte par section (numéro, titre, illustration), chiffres et flèches
@@ -30,14 +32,14 @@ function FicheTable({ n, table, lang }: { n: MdNode; table: FicheTableData; lang
       <p className="mb-2 text-[17px] font-[800] leading-snug text-[var(--c-grey-975)]" dangerouslySetInnerHTML={{ __html: table.title ? escapeHtml(table.title) : n.html }} />
       <ol className="space-y-2">
         {table.rows.map((row, i) => (
-          <li key={i} className="rounded-[14px] border-2 border-line bg-white p-3">
-            <p className="text-[15.5px] font-[700] leading-snug text-ink" dangerouslySetInnerHTML={{ __html: withPictos(escapeHtml(row[0]), lang, 2) }} />
+          <li key={i} className="rounded-[12px] border-2 border-line bg-white p-3">
+            <p className="text-[15px] font-[700] leading-snug text-ink" dangerouslySetInnerHTML={{ __html: withPictos(escapeHtml(row[0]), lang, 2) }} />
             {row.length > 1 && (
               <dl className="mt-2 grid grid-cols-2 gap-1.5">
                 {row.slice(1).map((v, j) => (
-                  <div key={j} className={`rounded-[10px] bg-[var(--c-grey-100)] px-2.5 py-1.5 ${v.length > 24 ? "col-span-2" : ""}`}>
+                  <div key={j} className={`rounded-[12px] bg-[var(--c-grey-100)] px-2.5 py-1.5 ${v.length > 24 ? "col-span-2" : ""}`}>
                     <dt className="text-[12px] font-[600] text-muted">{table.cols[j + 1]}</dt>
-                    <dd className="text-[14.5px] font-[700] leading-snug text-ink">{v}</dd>
+                    <dd className="text-[14px] font-[700] leading-snug text-ink">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -73,14 +75,20 @@ function Row({ n, tone, lang }: { n: MdNode; tone: string; lang: Lang }) {
   }
   return (
     <li className="fiche-row">
-      <span className="fiche-dot" style={{ background: tone }} aria-hidden="true" />
+      {n.step ? (
+        <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full text-[14px] font-[800] leading-none text-white" style={{ background: tone }}>
+          {n.step}
+        </span>
+      ) : (
+        <span className="fiche-dot" style={{ background: tone }} aria-hidden="true" />
+      )}
       <div className="min-w-0 flex-1">
         <p dangerouslySetInnerHTML={{ __html: htmlPics(n, lang) }} />
         {n.children.length > 0 && (
           <ul className="mt-2 space-y-1.5">
             {n.children.map((c, i) => (
               <li key={i} className="flex items-center gap-3 rounded-[12px] bg-[var(--c-grey-100)] px-3 py-2 text-[16px]">
-                {c.img && <img src={c.img} alt="" data-zoom data-caption={stripEmoji(c.text)} loading="lazy" className="h-11 w-auto max-w-[5rem] shrink-0 rounded-[6px] bg-white object-cover" />}
+                {c.img && <img src={c.img} alt="" data-zoom data-caption={stripEmoji(c.text)} loading="lazy" className="h-12 w-16 shrink-0 rounded-[8px] bg-white object-contain p-1" />}
                 <span className="min-w-0 flex-1" dangerouslySetInnerHTML={{ __html: c.img ? html(c) : htmlPics(c, lang) }} />
               </li>
             ))}
@@ -91,55 +99,76 @@ function Row({ n, tone, lang }: { n: MdNode; tone: string; lang: Lang }) {
   );
 }
 
+const RATIO = mediaRatio as Record<string, number>;
+const ratioOf = (n: MdNode) => RATIO[n.img!] ?? 1;
+/** Schéma ou document (marqué « big » dans le cours) : il lui faut un grand cadre. */
+const isBig = (n: MdNode) => n.imgClass === "big" || n.imgClass === "xl";
+
+const Caption = ({ n }: { n: MdNode }) => <span className="fiche-caption min-w-0" dangerouslySetInnerHTML={{ __html: html(n) }} />;
+
 /**
- * Image du cours + sa légende, en carte (cliquable pour agrandir).
- * L'image occupe toute la largeur de la carte, au-dessus du texte : un document (permis, carte grise…)
- * ou un schéma reste lisible sur mobile comme sur ordinateur, et ne déborde jamais de son cadre.
+ * Images du cours, cliquables pour agrandir.
+ * Plusieurs images : même cadre et même hauteur pour toutes, image entière et centrée.
+ * Une seule image : panneau à côté de son explication, ou grand schéma avec sa légende dessous.
  */
-function Visual({ n }: { n: MdNode }) {
-  const big = n.imgClass === "big" || n.imgClass === "xl";
+function Visuals({ list }: { list: MdNode[] }) {
+  const big = isBig(list[0]);
+  const shape = shapeOf(list.map(ratioOf), big);
+  if (list.length === 1) {
+    const n = list[0];
+    if (big)
+      return (
+        <figure className="surface overflow-hidden">
+          <img src={n.img} alt="" data-zoom data-caption={stripEmoji(n.text)} loading="lazy" className="mx-auto block max-h-[460px] w-auto max-w-full bg-white p-2" />
+          <figcaption className="border-t-2 border-line bg-surface-soft px-3 py-2.5 text-center text-[15px] font-[700] leading-relaxed">
+            <Caption n={n} />
+          </figcaption>
+        </figure>
+      );
+    return (
+      <figure className="surface flex items-stretch overflow-hidden">
+        <span className={`flex shrink-0 items-center border-e-2 border-line ${shape === "wide" ? "w-40 sm:w-56" : "w-32 sm:w-40"}`}>
+          <Frame src={n.img!} caption={stripEmoji(n.text)} shape={shape} />
+        </span>
+        <figcaption className="flex min-w-0 flex-1 items-center bg-surface-soft px-3.5 py-3 text-[16px] font-[600] leading-relaxed sm:px-5">
+          <Caption n={n} />
+        </figcaption>
+      </figure>
+    );
+  }
   return (
-    <figure className={`fiche-visual ${big ? "sm:col-span-2" : ""}`}>
-      <img src={n.img} alt="" data-zoom data-caption={stripEmoji(n.text)} loading="lazy" className="block h-auto w-full bg-white" />
-      <figcaption className="min-w-0 px-3 pb-2.5" dangerouslySetInnerHTML={{ __html: html(n) }} />
-    </figure>
+    <FigureGrid shape={shape} className={!big && (list.length === 2 || list.length === 4) ? "!grid-cols-2" : ""}>
+      {list.map((n, j) => (
+        <li key={j} className={figureCard}>
+          <FigureBody src={n.img!} caption={stripEmoji(n.text)} shape={shape}>
+            <Caption n={n} />
+          </FigureBody>
+        </li>
+      ))}
+    </FigureGrid>
   );
 }
 
-/** Regroupe les éléments consécutifs : suites d'images → grille de cartes ; suites de texte → liste. */
+/** Regroupe les éléments consécutifs : panneaux, grands schémas ou texte. */
 function Blocks({ items, tone, lang }: { items: MdNode[]; tone: string; lang: Lang }) {
-  const groups: { img: boolean; list: MdNode[] }[] = [];
+  const groups: { kind: "text" | "sign" | "big"; list: MdNode[] }[] = [];
   for (const it of items) {
-    const img = !!it.img;
+    const kind = !it.img ? "text" : isBig(it) ? "big" : "sign";
     const last = groups[groups.length - 1];
-    if (last && last.img === img) last.list.push(it);
-    else groups.push({ img, list: [it] });
+    if (last && last.kind === kind) last.list.push(it);
+    else groups.push({ kind, list: [it] });
   }
   return (
     <div className="space-y-4">
       {groups.map((g, i) =>
-        g.img && g.list.length >= 4 && g.list.every((n) => !n.imgClass) ? (
-          // Galerie de panneaux : vignette au-dessus, signification dessous
-          <div key={i} className="columns-2 gap-3 sm:columns-3">
-            {g.list.map((n, j) => (
-              <figure key={j} className="mb-3 break-inside-avoid overflow-hidden rounded-[18px] border-2 border-line bg-white text-center">
-                <img src={n.img} alt="" data-zoom data-caption={stripEmoji(n.text)} loading="lazy" className="block h-auto w-full" />
-                <figcaption className="px-2.5 py-2 text-[14px] font-[600] leading-snug text-ink" dangerouslySetInnerHTML={{ __html: html(n) }} />
-              </figure>
-            ))}
-          </div>
-        ) : g.img ? (
-          <div key={i} className="grid items-start gap-3 sm:grid-cols-2">
-            {g.list.map((n, j) => (
-              <Visual key={j} n={n} />
-            ))}
-          </div>
-        ) : (
+        g.kind === "text" ? (
           <ul key={i} className="space-y-3">
             {g.list.map((n, j) => (
               <Row key={j} n={n} tone={tone} lang={lang} />
             ))}
           </ul>
+        ) : (
+          <Visuals key={i} list={g.list} />
         ),
       )}
     </div>
@@ -158,14 +187,14 @@ function Special({ s, lang }: { s: MdSection; lang: Lang }) {
   return (
     <section id={`s-${s.kind}`} className={`fiche-card scroll-mt-28 border-2 ${conf.box}`}>
       <header className="mb-4 flex flex-wrap items-center gap-3">
-        <span className="grid size-10 place-items-center rounded-[14px] bg-white shadow-[0_3px_0_rgb(0_0_0/0.08)] sm:size-12 sm:rounded-[16px]" aria-hidden="true">
+        <span className="grid size-10 place-items-center rounded-[12px] bg-white shadow-[0_3px_0_rgb(0_0_0/0.08)] sm:size-12 sm:rounded-[16px]" aria-hidden="true">
           <conf.Icon className="size-6" style={{ color: conf.c }} strokeWidth={2.4} />
         </span>
         <h2 className="t-h3">{conf.label}</h2>
       </header>
       <ul className="grid gap-2.5 md:grid-cols-2">
         {s.items.map((n, i) => (
-          <li key={i} className={`${lang === "ar" ? "ar leading-[1.9]" : "leading-relaxed"} flex items-start gap-2.5 rounded-[16px] border-2 p-3 text-[16.5px] sm:gap-3 sm:p-3.5 ${conf.item}`}>
+          <li key={i} className={`${lang === "ar" ? "ar leading-[1.9]" : "leading-relaxed"} flex items-start gap-2.5 rounded-[16px] border-2 p-3 text-[16px] sm:gap-3 sm:p-3.5 ${conf.item}`}>
             <conf.Mark className="mt-1.5 size-5 shrink-0" style={{ color: conf.c }} strokeWidth={2.4} aria-hidden="true" />
             <span className="min-w-0 flex-1" dangerouslySetInnerHTML={{ __html: htmlPics(n, lang) }} />
           </li>
@@ -183,10 +212,10 @@ function Section({ s, n, lang }: { s: MdSection; n: number; lang: Lang }) {
   // Illustration de l'app quand la section n'a pas d'image du cours (mots-clés du titre, puis du texte).
   const pic = hasImg ? null : illustrationFor(`${s.title} ${s.items.map((i) => i.text).join(" ")}`);
   return (
-    <section id={`s-${n}`} className="fiche-card scroll-mt-28 border-2 border-line bg-white" style={{ boxShadow: "0 4px 0 var(--c-grey-300)" }}>
+    <section id={`s-${n}`} className="fiche-card scroll-mt-28 border-2 border-line bg-white">
       <header className="mb-4 flex items-start gap-3 sm:mb-5 sm:gap-4">
         <span
-          className="grid size-10 shrink-0 place-items-center rounded-[14px] font-[family-name:var(--font-display)] text-[18px] font-[900] text-white sm:size-12 sm:rounded-[16px] sm:text-[20px]"
+          className="grid size-10 shrink-0 place-items-center rounded-[12px] font-[family-name:var(--font-display)] text-[18px] font-[900] text-white sm:size-12 sm:rounded-[16px] sm:text-[20px]"
           style={{ background: tone, boxShadow: `0 3px 0 ${tone}99` }}
           aria-hidden="true"
         >
@@ -203,7 +232,7 @@ function Section({ s, n, lang }: { s: MdSection; n: number; lang: Lang }) {
             src={pic.url}
             alt=""
             loading="lazy"
-            className={`shrink-0 object-contain ${pic.kind === "tile" ? "h-14 w-16 rounded-[12px] object-cover sm:h-20 sm:w-24 sm:rounded-[14px]" : pic.kind === "mascot" ? "h-14 w-auto sm:h-20" : "h-12 w-auto sm:h-16"}`}
+            className={`shrink-0 object-contain ${pic.kind === "tile" ? "h-14 w-16 rounded-[12px] object-cover sm:h-20 sm:w-24 sm:rounded-[12px]" : pic.kind === "mascot" ? "h-14 w-auto sm:h-20" : "h-12 w-auto sm:h-16"}`}
           />
         )}
       </header>

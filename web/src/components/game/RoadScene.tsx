@@ -78,7 +78,7 @@ export function RoadScene({ unit, section }: { unit: string; section: string }) 
   const h = HORIZONTAL.has(tile);
   const still = STATIC.has(tile);
   return (
-    <div className="relative mt-5 h-[150px] overflow-hidden rounded-[24px] border-2 border-[var(--duo-grey)] bg-[#eadfc6]" aria-hidden="true">
+    <div className="relative mt-5 h-[150px] overflow-hidden rounded-[20px] border-2 border-[var(--duo-grey)] bg-[#eadfc6]" aria-hidden="true">
       <img src={asset(`/tiles/${tile}.webp`)} alt="" className="absolute inset-0 h-full w-full object-cover" />
       {!still && (
       <img

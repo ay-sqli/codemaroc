@@ -23,6 +23,7 @@ import { RoadScene } from "./RoadScene";
 import { STAR_GAP, Stars } from "./carte/panels";
 import { starsFor } from "./carte/trip";
 import { RichText } from "@/components/RichText";
+import { FigureBody, FigureGrid, figureCard } from "@/components/ui/Figure";
 
 const HAS_AR = /[؀-ۿ]/;
 const PRAISE: [string, string][] = [
@@ -79,7 +80,7 @@ function TopBar({ progress, hearts, maxHearts, onQuit, timeLeft, hit }: { progre
   const sound = useStore((s) => s.game.sound);
   return (
     <div className="mx-auto flex w-full max-w-[1000px] items-center gap-3 px-4 pt-5 sm:gap-4 sm:px-6 sm:pt-10" dir="ltr">
-      <button onClick={onQuit} aria-label={t("Quitter l'étape", "مغادرة المرحلة")} className="grid size-9 shrink-0 place-items-center rounded-full text-[var(--duo-grey-d)] hover:bg-[var(--duo-snow)]">
+      <button onClick={onQuit} aria-label={t("Quitter l'étape", "مغادرة المرحلة")} className="grid size-9 shrink-0 place-items-center rounded-full text-[var(--duo-muted)] hover:bg-[var(--duo-snow)]">
         <X className="size-7" strokeWidth={2.6} />
       </button>
       <div className="duo-progress flex-1" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
@@ -99,7 +100,7 @@ function TopBar({ progress, hearts, maxHearts, onQuit, timeLeft, hit }: { progre
       <button
         onClick={() => setGameSound(!sound)}
         aria-label={sound ? t("Couper le son", "كتم الصوت") : t("Activer le son", "تشغيل الصوت")}
-        className="grid size-9 shrink-0 place-items-center rounded-full text-[var(--duo-grey-d)] hover:bg-[var(--duo-snow)] max-sm:hidden"
+        className="grid size-9 shrink-0 place-items-center rounded-full text-[var(--duo-muted)] hover:bg-[var(--duo-snow)] max-sm:hidden"
       >
         {sound ? <Volume2 className="size-6" /> : <VolumeX className="size-6" />}
       </button>
@@ -171,10 +172,10 @@ export function LessonIntro({
   return (
     <div className="min-h-dvh pb-32">
       <div className="mx-auto flex max-w-[760px] items-center gap-3 px-4 pt-5 sm:pt-8">
-        <button onClick={onQuit} aria-label={t("Retour au parcours", "العودة إلى المسار")} className="grid size-9 place-items-center rounded-full text-[var(--duo-grey-d)] hover:bg-[var(--duo-snow)]">
+        <button onClick={onQuit} aria-label={t("Retour au parcours", "العودة إلى المسار")} className="grid size-9 place-items-center rounded-full text-[var(--duo-muted)] hover:bg-[var(--duo-snow)]">
           <X className="size-7" strokeWidth={2.6} />
         </button>
-        <p className="truncate text-[15px] font-[800] uppercase tracking-wide text-[var(--duo-grey-d)]">{ch ? nameOf(ch, lang) : t("Examen final", "الامتحان النهائي")}</p>
+        <p className="truncate text-[15px] font-[800] uppercase tracking-wide text-[var(--duo-muted)]">{ch ? nameOf(ch, lang) : t("Examen final", "الامتحان النهائي")}</p>
       </div>
 
       <div className="mx-auto max-w-[760px] px-4 pt-6">
@@ -206,12 +207,12 @@ export function LessonIntro({
           <div className="mt-8 grid grid-cols-3 gap-3">
             {[
               { icon: Target, v: questions.length, l: t("questions", "سؤال") },
-              { icon: Clock, v: `${QUESTION_SECONDS} s`, l: t("par question", "لكل سؤال") },
+              { icon: Clock, v: `${QUESTION_SECONDS} ${t("s", "ث")}`, l: t("par question", "لكل سؤال") },
               { icon: null, v: node.kind === "summit" ? 8 : 2, l: t("erreurs permises", "أخطاء مسموحة") },
             ].map(({ icon: Icon, v, l }) => (
               <div key={l} className="duo-card p-4 text-center">
                 {Icon ? <Icon className="mx-auto mb-1 size-7 text-[var(--duo-blue)]" /> : <GameIcon name="permis" size={30} className="mx-auto mb-1" />}
-                <p className="duo-h text-2xl" dir="ltr">
+                <p className="duo-h text-2xl" dir="auto">
                   {v}
                 </p>
                 <p className="text-[13px] font-[700] text-[var(--duo-muted)]">{l}</p>
@@ -223,14 +224,15 @@ export function LessonIntro({
             {signs.length > 0 && (
               <section className="mt-8">
                 <h2 className="duo-h mb-3 text-xl">{t("Les panneaux à reconnaître", "العلامات التي يجب التعرف عليها")}</h2>
-                <ul className="columns-2 gap-3 sm:columns-3">
+                <FigureGrid>
                   {signs.map((q) => (
-                    <li key={q.id} className="duo-card mb-3 break-inside-avoid overflow-hidden !p-0 text-center">
-                      <img src={q.img} alt="" data-zoom className="block h-auto w-full" />
-                      <span className={cx(lang === "ar" && "ar", "block p-2 text-[14px] font-semibold leading-snug text-[var(--duo-ink)]")}>{qText(q, lang).rappel}</span>
+                    <li key={q.id} className={figureCard}>
+                      <FigureBody src={q.img!}>
+                        <span className={cx(lang === "ar" && "ar leading-relaxed")}>{qText(q, lang).rappel}</span>
+                      </FigureBody>
                     </li>
                   ))}
-                </ul>
+                </FigureGrid>
               </section>
             )}
             {points.length > 0 && (
@@ -499,7 +501,7 @@ export function LessonPlay({
           <>
             <p className="mb-2 text-[14px] font-[800] uppercase tracking-wide text-[var(--duo-purple)]">
               {q.kind === "sign" ? t("Panneau", "علامة") : t("Règle du code", "قاعدة")}
-              <span className="ms-2 normal-case tracking-normal text-[var(--duo-grey-d)]">
+              <span className="ms-2 normal-case tracking-normal text-[var(--duo-muted)]">
                 {q.multi ? t("· plusieurs réponses", "· عدة أجوبة") : t("· une réponse", "· جواب واحد")}
               </span>
             </p>
@@ -538,7 +540,7 @@ export function LessonPlay({
       {!checked ? (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-[var(--duo-grey)] bg-white pb-[env(safe-area-inset-bottom)]">
           <div className="mx-auto flex max-w-[1000px] items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-6">
-            <span className="text-[14px] font-[700] text-[var(--duo-grey-d)] max-sm:hidden">
+            <span className="text-[14px] font-[700] text-[var(--duo-muted)] max-sm:hidden">
               {countLabel(lang, questions.length - correct.size, ["question restante", "questions restantes"], ["سؤال متبق", "سؤالان متبقيان", "أسئلة متبقية", "سؤالا متبقيا"])}
             </span>
             <button onClick={() => check()} disabled={!picked.length} className="duo-btn w-full sm:w-auto sm:min-w-[180px]">
@@ -650,7 +652,7 @@ function StatBox({ label, value, color, icon: Icon }: { label: string; value: st
   return (
     <div className="duo-pop-in rounded-[16px] border-2 p-0.5" style={{ borderColor: color, background: color }}>
       <p className="py-1 text-center text-[12px] font-[800] uppercase tracking-wider text-white">{label}</p>
-      <p className="flex items-center justify-center gap-1.5 rounded-[13px] bg-white py-3 text-[20px] font-[800]" style={{ color }} dir="ltr">
+      <p className="flex items-center justify-center gap-1.5 rounded-[12px] bg-white py-3 text-[20px] font-[800]" style={{ color }} dir="ltr">
         <Icon className="size-5" /> {value}
       </p>
     </div>

@@ -84,7 +84,7 @@ function MapDemo({ go }: { go: (ch: string) => void }) {
     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
       {MAP.map(({ ic: Icon, ch, t, d }) => (
         <button key={t[0]} onClick={() => go(ch)} className="duo-card flex items-start gap-2.5 p-3 text-start transition-transform active:translate-y-0.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[var(--duo-blue-50)] text-[var(--duo-blue)]">
+          <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-[var(--duo-blue-50)] text-[var(--duo-blue)]">
             <Icon className="size-5" strokeWidth={2.3} />
           </span>
           <span className="min-w-0">
@@ -248,7 +248,7 @@ function LessonDemo() {
       <div key={`${qi}-${pos}`} className="animate-pop mt-3">
         {retry && <p className="mb-1 text-[13px] font-[800] uppercase tracking-wide text-[var(--duo-orange)]">{t("Erreur précédente", "خطأ سابق")}</p>}
         <div className="flex items-center gap-3">
-          <img src={asset(q.img)} alt="" data-zoom className="h-[72px] w-auto shrink-0 rounded-[10px]" />
+          <img src={asset(q.img)} alt="" data-zoom className="h-[72px] w-auto shrink-0 rounded-[12px]" />
           <p className="text-[17px] font-[800] leading-snug text-[var(--duo-ink)]">{p(q.q)}</p>
         </div>
         <div className="mt-3 space-y-2">
@@ -373,7 +373,7 @@ function LeitnerDemo() {
       <div className="grid grid-cols-5 gap-1.5">
         {[1, 2, 3, 4, 5].map((b) => (
           <div key={b} className={cx("relative grid h-[76px] place-items-center rounded-[12px] border-2 transition-colors", b === box ? (b === 5 ? "border-[var(--duo-green)] bg-[var(--duo-green-50)]" : "border-[var(--duo-blue)] bg-[var(--duo-blue-50)]") : "border-[var(--duo-grey)] bg-white")}>
-            <span className="absolute top-1 text-[11px] font-[800] text-[var(--duo-muted)]">{b === 5 ? "★" : b}</span>
+            <span className="absolute top-1 text-[12px] font-[800] text-[var(--duo-muted)]">{b === 5 ? "★" : b}</span>
             {b === box && <img src={asset("/icons/first-step.webp")} alt="" className="duo-pop-in mt-3 size-9" />}
           </div>
         ))}
@@ -448,8 +448,8 @@ function BadgesDemo() {
         {RANKS.map((r) => (
           <div key={r.min} className="text-center">
             <GameIcon name={r.icon} size={38} className="mx-auto" />
-            <p className="mt-0.5 text-[11px] font-[800] leading-tight text-[var(--duo-ink)]">{lang === "ar" ? r.ar : r.fr}</p>
-            <p className="duo-mono text-[11px] text-[var(--duo-muted)]" dir="ltr">
+            <p className="mt-0.5 text-[12px] font-[800] leading-tight text-[var(--duo-ink)]">{lang === "ar" ? r.ar : r.fr}</p>
+            <p className="duo-mono text-[12px] text-[var(--duo-muted)]" dir="ltr">
               {r.min}+
             </p>
           </div>
@@ -491,7 +491,7 @@ function DayDemo() {
         return (
           <li key={title[0]}>
             <button onClick={() => setDone((x) => (ok ? x.filter((k) => k !== i) : [...x, i]))} aria-pressed={ok} className={cx("flex w-full items-center gap-3 rounded-[16px] border-2 p-3 text-start transition-colors", ok ? "border-[var(--duo-green)] bg-[var(--duo-green-50)]" : "border-[var(--duo-grey)] bg-white")}>
-              <span className={cx("grid size-10 shrink-0 place-items-center rounded-[11px]", ok ? "bg-[var(--duo-green)] text-white" : "bg-[var(--duo-blue-50)] text-[var(--duo-blue)]")}>{ok ? <Check className="size-6" strokeWidth={3} /> : <Icon className="size-5" strokeWidth={2.3} />}</span>
+              <span className={cx("grid size-10 shrink-0 place-items-center rounded-[12px]", ok ? "bg-[var(--duo-green)] text-white" : "bg-[var(--duo-blue-50)] text-[var(--duo-blue)]")}>{ok ? <Check className="size-6" strokeWidth={3} /> : <Icon className="size-5" strokeWidth={2.3} />}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-[800] leading-tight text-[var(--duo-ink)]">{p(title)}</span>
                 <span className="mt-0.5 block text-[13px] font-[500] leading-snug text-[var(--duo-muted)]">{p(d)}</span>

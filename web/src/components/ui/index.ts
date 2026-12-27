@@ -12,3 +12,5 @@ export type { TabItem } from "./Tabs";
 export { Input, Field, SearchField, Checkbox, Switch, ChoiceOption } from "./Form";
 export { HeroBanner, LightBanner, GradientBanner, StatBanner } from "./Banner";
 export { ModuleIcon, ChapterCover, MODULE_ICONS } from "./Brand";
+export { Illustration, AXIS_ILLUS } from "./Illustration";
+export { Frame, FigureGrid, FigureBody, figureCard, shapeOf } from "./Figure";

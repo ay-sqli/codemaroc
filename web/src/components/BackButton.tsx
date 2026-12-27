@@ -50,9 +50,9 @@ export function BackButton({
         if (inAppSteps > 0) router.back();
         else router.push(href);
       }}
-      className={cx("duo-btn duo-btn-ghost !min-h-11 shrink-0 !gap-1.5 !rounded-[14px] !px-3.5 !text-[13px]", className)}
+      className={cx("duo-btn duo-btn-ghost !min-h-11 shrink-0 !gap-1.5 !rounded-[12px] !px-3.5 !text-[13px]", className)}
     >
-      <ArrowLeft className="size-5 rtl:rotate-180" strokeWidth={2.6} />
+      <ArrowLeft className="size-5" strokeWidth={2.6} />
       {label ?? t("Retour", "رجوع")}
     </button>
   );

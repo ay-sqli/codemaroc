@@ -19,6 +19,7 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from PIL import Image  # noqa: E402
 from chapters import MODULES  # noqa: E402
 
 if hasattr(sys.stdout, 'reconfigure'):
@@ -336,6 +337,8 @@ class MediaExporter:
 
     def __init__(self):
         self.urls = {}
+        manifest = os.path.join(BASE, 'content', 'signs_hd.json')
+        self.signs_hd = set(json.load(open(manifest, encoding='utf-8'))) if os.path.exists(manifest) else set()
 
     def url(self, rel_path):
         if rel_path in self.urls:
@@ -347,13 +350,24 @@ class MediaExporter:
         dest = os.path.join(WEB, 'public', url.lstrip('/'))
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         src = os.path.join(BASE, rel_path)
-        if not os.path.exists(dest) or os.path.getsize(dest) != os.path.getsize(src):
+        # Panneaux redessinés par scripts/sharpen_signs.py : on garde la version nette.
+        redone = url in self.signs_hd and os.path.exists(dest)
+        if not redone and (not os.path.exists(dest) or os.path.getsize(dest) != os.path.getsize(src)):
             shutil.copyfile(src, dest)
         self.urls[rel_path] = url
         return url
 
     def rewrite_md(self, md):
         return re.sub(r'src="(inputs/[^"]+)"', lambda m: f'src="{self.url(m.group(1))}"', md)
+
+    def ratios(self, urls):
+        out = {}
+        for url in sorted(set(urls)):
+            path = os.path.join(WEB, 'public', *url.lstrip('/').split('/'))
+            if os.path.exists(path):
+                with Image.open(path) as im:
+                    out[url] = round(im.width / im.height, 2)
+        return out
 
 
 def copy_tree(src, dest):
@@ -445,20 +459,60 @@ def export_pictos(media, per_chapter, global_index):
     return out
 
 
-# Couverture de repli (illustration de l'app, pleine page) quand un cours n'a aucune image carrée.
-COVER_FALLBACK = {
-    '14_dangers_exceptionnels': 'eboulement', '04_precautions_portieres': 'parking-taxis', '06_etat_sante': 'route-cotiere',
-    '02_alcool_medicaments': 'marquage-croise', '05_sous_influence': 'marquage-croise', '03_vigilance': 'sortie-ecole',
-    '02_amendes': 'barrage-police', '03_immobilisation_fourriere': 'parking', '04_delits': 'barrage-police',
-    '05_homicide_blessures': 'barrage-police', '06_suspension_retrait': 'barrage-police', '07_annexe_infractions': 'barrage-police',
+# Couverture illustrée (scène du petit taxi, web/public/illus) des cours qui ne parlent pas d'un panneau précis.
+# Les autres cours montrent un de leurs panneaux, voir pick_cover.
+COVER_SCENE = {
+    '13_types_de_routes': 'mode-new',
+    '01_montee_descente': 'cours-portieres',
+    '02_demarrage': 'axe-regles',
+    '04_position_sur_route': 'cours-position',
+    '01_regles_administratives': 'mode-rules',
+    '05_vehicules_prioritaires': 'cours-prioritaires',
+    '06_environnement': 'cours-nature',
+    '02_distance_arret': 'schema-distance',
+    '10_signalisation_horizontale': 'schema-marquage',
+    '14_conditions_eclairage': 'schema-feux',
+    '15_conditions_climatiques': 'schema-etat',
+    '03_vitesse': 'schema-vitesses',
+    '05_croisement_depassement': 'schema-depassement',
+    '06_arret_stationnement': 'schema-stationnement',
+    '07_regles_priorite': 'schema-priorite',
+    '08_changement_direction': 'schema-giratoire',
+    '09_parties_speciales': 'schema-tunnel',
+    '10_virages': 'axe-route',
+    '11_autoroute': 'schema-autoroute',
+    '12_distances': 'schema-distance',
+    '13_autres_usagers': 'schema-usagers',
+    '14_dangers_exceptionnels': 'cours-eboulement',
+    '15_panne_accident': 'schema-pas',
+    '01_categories_permis': 'axe-conducteur',
+    '02_alcool_medicaments': 'schema-alcool',
+    '03_vigilance': 'cours-fatigue',
+    '04_perception_reaction': 'cours-vigilance',
+    '02_elements_mecaniques': 'axe-vehicule',
+    '03_aides_conduite': 'cours-aides',
+    '04_precautions_portieres': 'cours-portieres',
+    '01_permis_a_points': 'schema-points',
+    '02_amendes': 'schema-sanctions',
+    '03_immobilisation_fourriere': 'cours-fourriere',
+    '04_delits': 'cours-delits',
+    '05_homicide_blessures': 'cours-accident',
+    '06_suspension_retrait': 'cours-suspension',
+    '07_annexe_infractions': 'cours-registre',
+    '01_principes_securite': 'schema-energie',
+    '03_perte_controle': 'cours-perte-controle',
+    '04_equipements_securite': 'axe-securite',
+    '05_sous_influence': 'cours-influence',
+    '06_etat_sante': 'cours-sante',
+    '09_feux_et_agents': 'schema-hierarchie',
 }
 
 
 def pick_cover(md, slug, tables):
     '''Image de carte : un panneau à peu près carré, jamais un tableau ; sinon une photo ; sinon une illustration.'''
     from PIL import Image
-    if slug in COVER_FALLBACK:
-        return f'/tiles/{COVER_FALLBACK[slug]}.webp'
+    if slug in COVER_SCENE:
+        return f'/illus/{COVER_SCENE[slug]}.webp'
     urls = [u for u in re.findall(r'<img src="([^"]+)"', md) if os.path.basename(u) not in tables]
     sized = []
     for u in urls:
@@ -586,6 +640,9 @@ def export_web(modules_out, bank, per_chapter, global_index):
     # À part : seule la page d'un cours (côté serveur) en a besoin, le reste de l'app reste léger.
     dump(os.path.join(src_data, 'courses_fr.json'), courses_fr)
     dump(os.path.join(src_data, 'tables_fr.json'), load_tables_fr())
+    # Proportions (largeur / hauteur) des images des fiches : elles donnent la forme du cadre d'une galerie.
+    dump(os.path.join(src_data, 'media_ratio.json'), media.ratios(re.findall(r'<img src="([^"]+)"', ' '.join(
+        [c.get('md', '') for m in courses for c in m['chapters']] + list(courses_fr.values())))))
     dump(os.path.join(pub_data, 'cards.json'), uniq)
     dump(os.path.join(pub_data, 'exam.json'), exam)
     quiz = load_quiz(media, per_chapter, global_index)

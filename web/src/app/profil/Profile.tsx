@@ -10,21 +10,21 @@ import { api, logout, updateSessionUser, useSession, type SessionUser } from "@/
 import { fmtDate, useLang } from "@/lib/i18n";
 import { streak, useStore } from "@/lib/store";
 import { useBank } from "@/lib/questions";
-import { buildPath, currentIndex, RANKS, SECTION_COLORS } from "@/lib/game";
+import { buildPath, currentIndex, RANKS } from "@/lib/game";
 import { openGuide } from "@/lib/guide";
 import { nameOf } from "@/lib/courses";
 import { flushProgress, useSyncStatus } from "@/components/CloudSync";
 import { BadgesCard } from "@/components/game/GameShell";
 import { GameIcon, type IconName } from "@/components/game/GameIcon";
 import { AuthField } from "@/components/auth/AuthScreen";
-import { cx } from "@/components/ui";
+import { AXIS_ILLUS, Illustration, cx } from "@/components/ui";
 import { OfflineCard } from "./OfflineCard";
 
 /* ───────────── Petits composants ───────────── */
 
 function Card({ title, icon: Icon, aside, children, className }: { title?: string; icon?: typeof User; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-[20px] border-2 border-line bg-white p-4 shadow-[0_4px_0_var(--c-grey-300)] sm:rounded-[24px] sm:p-6", className)}>
+    <section className={cx("surface p-4 sm:p-6", className)}>
       {title && (
         <div className="mb-4 flex items-center gap-2">
           {Icon && <Icon className="size-5 shrink-0 text-[var(--c-grey-500)]" strokeWidth={2.4} />}
@@ -65,17 +65,17 @@ export function Profile() {
   return (
     <div className="mx-auto max-w-[960px] space-y-4 sm:space-y-5">
       <Identity user={user} />
-      <button onClick={() => openGuide()} className="flex w-full items-center gap-3 rounded-[18px] border-2 border-line bg-white p-3 text-start shadow-[0_3px_0_var(--c-grey-300)] hover:bg-panel">
-        <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-[var(--duo-blue-50)] text-[var(--duo-blue)]">
+      <button onClick={() => openGuide()} className="flex w-full items-center gap-3 surface p-3 text-start hover:bg-panel">
+        <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[var(--duo-blue-50)] text-[var(--duo-blue)]">
           <CircleHelp className="size-6" strokeWidth={2.3} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-[800] text-ink">{t("Revoir le guide de l'application", "إعادة مشاهدة دليل التطبيق")}</span>
           <span className="block text-[13px] text-muted">{t("Chaque page, chaque bouton et chaque astuce", "كل صفحة وكل زر وكل حيلة")}</span>
         </span>
-        <ArrowRight className="size-5 shrink-0 text-muted rtl:rotate-180" />
+        <ArrowRight className="size-5 shrink-0 text-muted" />
       </button>
-      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-[16px] border-2 border-line bg-white p-1">
+      <div role="tablist" className="grid grid-cols-2 gap-1 surface p-1">
         {(
           [
             ["progress", t("Mon avancement", "تقدمي"), ChartNoAxesColumn],
@@ -118,7 +118,7 @@ function Identity({ user }: { user: SessionUser }) {
   const nextUnit = next && path?.sections.flatMap((s) => s.units).find((u) => u.nodes.some((n) => n.id === next.id));
 
   return (
-    <section className="overflow-hidden rounded-[20px] border-2 border-line bg-white shadow-[0_4px_0_var(--c-grey-300)] sm:rounded-[24px]">
+    <section className="overflow-hidden surface">
       <div className="relative bg-[#d92b2b] px-4 pb-4 pt-5 text-white sm:px-6 sm:pt-6">
         <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fff 1.5px, transparent 0)", backgroundSize: "18px 18px" }} />
         <div className="relative flex items-center gap-3 sm:gap-4">
@@ -167,7 +167,7 @@ function Identity({ user }: { user: SessionUser }) {
           </p>
         </div>
         <Link href="/" className="duo-btn duo-btn-green !min-h-12 w-full sm:w-auto">
-          {next ? t("Continuer", "متابعة") : t("Voir le parcours", "عرض المسار")} <ArrowRight className="size-5 rtl:rotate-180" />
+          {next ? t("Continuer", "متابعة") : t("Voir le parcours", "عرض المسار")} <ArrowRight className="size-5" />
         </Link>
         {nextUnit && (
           <p className="-mt-2 text-[13px] text-muted sm:col-span-2 sm:mt-[-8px]">
@@ -256,7 +256,7 @@ function ProgressTab() {
       {/* Chiffres clés */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
         {stats.map((x) => (
-          <div key={x.l} className="flex items-center gap-2.5 rounded-[18px] border-2 border-line bg-white p-3 shadow-[0_3px_0_var(--c-grey-300)] sm:gap-3">
+          <div key={x.l} className="flex items-center gap-2.5 surface p-3 sm:gap-3">
             <GameIcon name={x.icon} size={36} />
             <div className="min-w-0">
               <p className="duo-mono text-[17px] font-[700] leading-tight text-ink sm:text-[19px]">{x.v}</p>
@@ -276,7 +276,7 @@ function ProgressTab() {
               </div>
             ))}
           </div>
-          <div className="mt-1.5 flex justify-between text-[11px] text-muted" dir="ltr">
+          <div className="mt-1.5 flex justify-between text-[12px] text-muted" dir="ltr">
             <span>{fmtDate(activity[0].d, lang, { day: "numeric", month: "short" })}</span>
             <span>{t("Aujourd'hui", "اليوم")}</span>
           </div>
@@ -321,12 +321,11 @@ function ProgressTab() {
         {sections.length ? (
           <ul className="space-y-4">
             {sections.map((s) => {
-              const col = SECTION_COLORS[s.id] ?? { c: "#198754", soft: "#eafaf1" };
               const full = s.done === s.total;
               return (
                 <li key={s.id} className="flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-[12px] text-[15px] font-[900]" style={{ background: col.soft, color: col.c }}>
-                    {s.n}
+                  <span className="relative block h-12 w-16 shrink-0 overflow-hidden rounded-[12px]">
+                    <Illustration name={AXIS_ILLUS[s.id]} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="mb-1.5 flex items-baseline justify-between gap-2">
@@ -335,7 +334,7 @@ function ProgressTab() {
                         {s.done}/{s.total}
                       </span>
                     </div>
-                    <Bar value={s.done} max={s.total} color={col.c} />
+                    <Bar value={s.done} max={s.total} />
                     <p className="mt-1 text-[12px] text-muted">
                       {full ? t("Section terminée", "القسم مكتمل") : t(`${s.unitsDone} unité${s.unitsDone > 1 ? "s" : ""} sur ${s.units} terminée${s.unitsDone > 1 ? "s" : ""}`, `${s.unitsDone} من ${s.units} وحدات مكتملة`)}
                     </p>
@@ -356,12 +355,12 @@ function ProgressTab() {
             <ul className="space-y-2">
               {weak.map((w) => (
                 <li key={w.slug}>
-                  <Link href={`/cours/${w.slug}/`} className="flex items-center gap-3 rounded-[14px] border-2 border-line p-3 hover:bg-panel">
+                  <Link href={`/cours/${w.slug}/`} className="flex items-center gap-3 rounded-[12px] border-2 border-line p-3 hover:bg-panel">
                     <span className={cx("duo-mono w-12 shrink-0 text-center text-[14px] font-[700]", w.rate < 60 ? "text-[#c0392b]" : "text-[#d68910]")} dir="ltr">
                       {w.rate} %
                     </span>
                     <span className="min-w-0 flex-1 text-[14px] font-[700] leading-snug text-ink-2">{nameOf(w.ch, lang)}</span>
-                    <ArrowRight className="size-4 shrink-0 text-muted rtl:rotate-180" />
+                    <ArrowRight className="size-4 shrink-0 text-muted" />
                   </Link>
                 </li>
               ))}

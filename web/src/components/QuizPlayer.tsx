@@ -168,6 +168,14 @@ export function QuizPlayer({
     start.current = Date.now();
   }, []);
   const q = questions[i];
+  // Tant qu'une question est à l'écran, les onglets du bas disparaissent (globals.css) : ils cachaient « Valider ».
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.quiz = "on";
+    return () => {
+      delete root.dataset.quiz;
+    };
+  }, []);
   const perQuestion = 30;
   // Le chrono mémorise la question à laquelle il appartient : à l'arrivée d'une nouvelle
   // question il repart de 30 s sans risquer de la valider avec le « 0 » de la précédente.
@@ -319,8 +327,9 @@ export function QuizPlayer({
         </div>
 
         {official ? (
-          <div className="overflow-hidden rounded-[16px] border-2 border-line">
-            <img src={q.img} alt={t("Question", "السؤال")} data-zoom data-caption="" className="w-full bg-[#1f1f1f] object-contain" />
+          <div className="surface overflow-hidden">
+            {/* Hauteur limitée : l'image et les réponses tiennent ensemble sur l'écran. */}
+            <img src={q.img} alt={t("Question", "السؤال")} data-zoom data-caption="" className="max-h-[48dvh] w-full bg-[#1f1f1f] object-contain" />
             <div className="border-t-2 border-line bg-white p-4">
               {/* Le texte de l'image officielle est en arabe : l'énoncé est repris en français. */}
               {lang === "fr" && tx.prompt && <p className="mb-3 text-[17px] font-semibold leading-snug text-ink">{tx.prompt}</p>}
@@ -364,7 +373,7 @@ export function QuizPlayer({
           <div className="space-y-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
               {q.img && (
-                <div className="mx-auto w-fit max-w-full shrink-0 overflow-hidden rounded-[16px] border-2 border-line bg-white sm:mx-0 sm:max-w-[50%]">
+                <div className="mx-auto w-fit max-w-full shrink-0 overflow-hidden surface sm:mx-0 sm:max-w-[50%]">
                   {/* Le cadre prend la forme de l'image : aucun vide, et le panneau reste entier. */}
                   <img src={q.img} alt="" data-zoom className="block h-40 w-auto max-w-full object-cover sm:h-44" />
                 </div>
@@ -413,7 +422,7 @@ export function QuizPlayer({
       )}
 
       {/* Barre d'actions */}
-      <div className="sticky bottom-0 z-10 -mx-4 mt-8 flex items-center justify-between gap-3 border-t-2 border-line bg-white px-4 py-3 sm:mx-0 sm:rounded-[16px] sm:border">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex items-center justify-between gap-3 border-t-2 border-line bg-white px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:bottom-4 sm:mx-0 sm:rounded-card sm:border-2 sm:pb-4 sm:shadow-[var(--card-shadow)]">
         <div>
           {mode === "practice" && !checked && (
             <Button variant="tertiary" onClick={() => onFinish(results, Math.round((Date.now() - start.current) / 1000))}>

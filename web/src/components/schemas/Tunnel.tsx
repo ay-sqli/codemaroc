@@ -88,7 +88,7 @@ export default function Tunnel() {
               ["Interdits dans le tunnel : demi-tour, arrêt et stationnement.", "ممنوع داخل النفق: نصف الدورة والوقوف والتوقف."],
               ["À la sortie, attention au vent latéral : tiens bien le volant.", "عند الخروج، انتبه للرياح الجانبية: أمسك المقود بإحكام."],
             ].map(([fr, ar]) => (
-              <li key={fr} className="rounded-[14px] border-2 border-line bg-white p-3">
+              <li key={fr} className="rounded-[12px] border-2 border-line bg-white p-3">
                 {lang === "ar" ? ar : fr}
               </li>
             ))}

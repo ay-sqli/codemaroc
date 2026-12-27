@@ -5,6 +5,7 @@ import { Eye, EyeOff, Search } from "lucide-react";
 import { asset } from "@/lib/base";
 import { useBank } from "@/lib/questions";
 import { Button, Skeleton } from "./ui";
+import { FigureBody, FigureGrid, figureCard } from "./ui/Figure";
 import { countLabel, useLang } from "@/lib/i18n";
 
 /** Galerie des panneaux d'un chapitre, en mode « flashcards » (cacher / révéler l'intitulé). */
@@ -48,24 +49,21 @@ export function SignGallery({ chapter }: { chapter?: string }) {
         <span className="text-sm text-muted">{countLabel(lang, cards.length, ["carte"], ["بطاقة", "بطاقتان", "بطاقات", "بطاقة"])}</span>
       </div>
       {hide && <p className="text-sm text-muted">{t("Clique sur une carte pour révéler sa signification.", "انقر على بطاقة لإظهار معناها.")}</p>}
-      <div className="columns-2 gap-3 sm:columns-3 lg:columns-4">
+      <FigureGrid wideScreen>
         {cards.map((c, i) => {
           const show = !hide || revealed.has(i);
           const label = lang === "ar" ? c.label : c.labelFr;
           return (
-            <button
-              key={c.img + i}
-              onClick={() => setRevealed((r) => new Set(r).add(i))}
-              className="mb-3 block w-full break-inside-avoid overflow-hidden rounded-[16px] border-2 border-line bg-white text-center transition-shadow hover:shadow-md"
-            >
-              <img src={asset(c.img)} alt="" data-zoom data-caption={show ? label : ""} loading="lazy" className="block h-auto w-full" />
-              <span className={`${lang === "ar" ? "ar " : ""}block p-2 text-[13px] leading-snug text-ink-2 ${show ? "" : "select-none blur-sm"}`}>
-                {show ? label : "••••••••••"}
-              </span>
-            </button>
+            <li key={c.img + i}>
+              <button onClick={() => setRevealed((r) => new Set(r).add(i))} className={`${figureCard} surface-link`}>
+                <FigureBody src={asset(c.img)} caption={show ? label : ""}>
+                  <span className={`${lang === "ar" ? "ar leading-relaxed " : ""}${show ? "" : "select-none blur-sm"}`}>{show ? label : "••••••••••"}</span>
+                </FigureBody>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </FigureGrid>
     </div>
   );
 }

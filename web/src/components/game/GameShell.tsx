@@ -72,7 +72,7 @@ export function StatsRow({ className }: { className?: string }) {
     <div className={cx("flex items-center justify-between gap-2", className)} dir="ltr">
       <span className="flex items-center gap-1 text-[var(--duo-orange)]" title={t("Jours d'affilée", "أيام متتالية")}>
         <GameIcon name="flame" size={30} dim={!s.streak} />
-        <span className={cx("duo-mono text-[17px] font-[700]", !s.streak && "text-[var(--duo-grey-d)]")}>{s.streak}</span>
+        <span className={cx("duo-mono text-[17px] font-[700]", !s.streak && "text-[var(--duo-muted)]")}>{s.streak}</span>
       </span>
       <span className="flex items-center gap-1 text-[var(--duo-yellow-d)]" title="XP">
         <GameIcon name="xp" size={30} />
@@ -82,7 +82,7 @@ export function StatsRow({ className }: { className?: string }) {
         <GameIcon name="crown" size={30} />
         <span className="duo-mono text-[17px] font-[700]">
           {s.done}
-          {s.total ? <span className="text-[13px] text-[var(--duo-grey-d)]">/{s.total}</span> : null}
+          {s.total ? <span className="text-[13px] text-[var(--duo-muted)]">/{s.total}</span> : null}
         </span>
       </span>
     </div>
@@ -98,7 +98,7 @@ function StatsPills() {
     <div className="flex min-w-0 items-center gap-1.5" dir="ltr">
       <span className={pill} title={t("Jours d'affilée", "أيام متتالية")}>
         <GameIcon name="flame" size={24} dim={!s.streak} />
-        <span className={cx("duo-mono text-[15px] font-[700]", s.streak ? "text-[var(--duo-orange)]" : "text-[var(--duo-grey-d)]")}>{s.streak}</span>
+        <span className={cx("duo-mono text-[15px] font-[700]", s.streak ? "text-[var(--duo-orange)]" : "text-[var(--duo-muted)]")}>{s.streak}</span>
       </span>
       <span className={pill} title="XP">
         <GameIcon name="xp" size={24} />
@@ -108,7 +108,7 @@ function StatsPills() {
         <GameIcon name="crown" size={24} />
         <span className="duo-mono text-[15px] font-[700] text-[var(--duo-yellow-d)]">
           {s.done}
-          {s.total ? <span className="text-[12px] text-[var(--duo-grey-d)] max-[359px]:hidden">/{s.total}</span> : null}
+          {s.total ? <span className="text-[12px] text-[var(--duo-muted)] max-[359px]:hidden">/{s.total}</span> : null}
         </span>
       </span>
     </div>
@@ -134,7 +134,7 @@ export function QuestsCard() {
                 <div className="flex items-center gap-2">
                   <div className="duo-progress relative flex-1 !h-4">
                     <span style={{ width: `${Math.min(100, (q.value / q.goal) * 100)}%`, background: "var(--duo-yellow)" }} />
-                    <em className="absolute inset-0 grid place-items-center text-[11px] not-italic text-[var(--duo-muted)]" dir="ltr">
+                    <em className="absolute inset-0 grid place-items-center text-[12px] not-italic text-[var(--duo-muted)]" dir="ltr">
                       {Math.min(q.value, q.goal)} / {q.goal}
                     </em>
                   </div>
@@ -198,7 +198,7 @@ export function BadgesCard() {
           return (
             <li key={b.id} className="text-center" title={lang === "ar" ? b.har : b.hfr}>
               <GameIcon name={b.icon} size={60} dim={!ok} className="mx-auto" />
-              <p className={cx("mt-1 text-[12px] font-[800] leading-tight", ok ? "text-[var(--duo-ink)]" : "text-[var(--duo-grey-d)]")}>{lang === "ar" ? b.ar : b.fr}</p>
+              <p className={cx("mt-1 text-[12px] font-[800] leading-tight", ok ? "text-[var(--duo-ink)]" : "text-[var(--duo-muted)]")}>{lang === "ar" ? b.ar : b.fr}</p>
             </li>
           );
         })}
@@ -230,7 +230,7 @@ export function BackupCard() {
           "يُحفظ تلقائيا في حسابك بعد كل جواب: تجده على كل أجهزتك.",
         )}
       </p>
-      <p className="mt-2 text-[13px] font-[800] text-[var(--duo-grey-d)]">
+      <p className="mt-2 text-[13px] font-[800] text-[var(--duo-muted)]">
         {sync.s === "saved" && sync.at
           ? `${t("Dernière sauvegarde :", "آخر حفظ:")} ${fmtDate(sync.at, lang, { hour: "2-digit", minute: "2-digit" })}`
           : sync.s === "error" || sync.s === "offline"
@@ -317,7 +317,7 @@ function ProfileChip({ active, wide }: { active: boolean; wide: boolean }) {
       title={t("Mon profil", "ملفي")}
       aria-label={t("Mon profil", "ملفي")}
       className={cx(
-        "flex items-center justify-center gap-3 rounded-[14px] border-2 p-2",
+        "flex items-center justify-center gap-3 rounded-[12px] border-2 p-2",
         wide && "lg:justify-start",
         active ? "border-[#84d8ff] bg-[var(--duo-blue-50)]" : "border-transparent hover:bg-[var(--duo-snow)]",
       )}
@@ -371,8 +371,6 @@ export function GameShell({ children }: { children: React.ReactNode }) {
   const moreActive = more.some((n) => active(n.href));
   // Le parcours a sa colonne de droite (chiffres, défis du jour) ; les autres pages prennent toute la largeur.
   const home = path === "/";
-  // Pendant un quiz, la barre d'actions du quiz occupe le bas de l'écran mobile.
-  const inQuiz = path.startsWith("/entrainement/session");
   const closed = useSyncExternalStore(subscribeMenu, readMenuClosed, () => false);
   // Grand écran : menu complet (icônes + libellés) ou, replié, barre d'icônes avec le logo.
   // Tablette : toujours la barre d'icônes. Les classes lg: du menu complet ne s'appliquent que s'il est ouvert.
@@ -415,7 +413,7 @@ export function GameShell({ children }: { children: React.ReactNode }) {
               <Icon className="size-7 shrink-0" strokeWidth={2.2} />
               <span className={cx("hidden truncate", wide("lg:inline"))}>{label}</span>
               {!!badge && (
-                <span className={cx("absolute end-2 top-1.5 grid min-w-5 place-items-center rounded-full bg-[var(--duo-red)] px-1 text-[11px] text-white", wide("lg:static lg:ms-auto"))}>{badge}</span>
+                <span className={cx("absolute end-2 top-1.5 grid min-w-5 place-items-center rounded-full bg-[var(--duo-red)] px-1 text-[12px] text-white", wide("lg:static lg:ms-auto"))}>{badge}</span>
               )}
             </Link>
           ))}
@@ -470,20 +468,20 @@ export function GameShell({ children }: { children: React.ReactNode }) {
             </aside>
           </div>
         ) : (
-          <main className={cx("mx-auto w-full max-w-[1100px] min-w-0 px-4 pt-6 sm:px-6 lg:pt-8", inQuiz ? "pb-32" : "pb-28 md:pb-12")}>{children}</main>
+          <main className={"app-main mx-auto w-full max-w-[1100px] min-w-0 px-4 pt-6 pb-28 sm:px-6 md:pb-12 lg:pt-8"}>{children}</main>
         )}
       </div>
 
       <OfflineBadge variant="floating" />
 
       {/* Onglets (mobile) */}
-      <nav className={cx("fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-2 border-[var(--duo-grey)] bg-white pb-[env(safe-area-inset-bottom)] md:hidden", inQuiz && "hidden")}>
+      <nav className={"app-tabs fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-2 border-[var(--duo-grey)] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"}>
         {mobile.map(({ href, label, icon: Icon, badge }) => (
           <Link key={href} href={href} aria-label={label} className="relative grid place-items-center py-2.5">
             <span className={cx("grid size-11 place-items-center rounded-[12px] border-2", active(href) ? "border-[#84d8ff] bg-[var(--duo-blue-50)] text-[var(--duo-blue)]" : "border-transparent text-[var(--duo-muted)]")}>
               <Icon className="size-6" strokeWidth={2.2} />
             </span>
-            {!!badge && <span className="absolute end-[22%] top-1.5 grid min-w-5 place-items-center rounded-full bg-[var(--duo-red)] px-1 text-[11px] text-white">{badge}</span>}
+            {!!badge && <span className="absolute end-[22%] top-1.5 grid min-w-5 place-items-center rounded-full bg-[var(--duo-red)] px-1 text-[12px] text-white">{badge}</span>}
           </Link>
         ))}
         <button onClick={() => setMoreOpen(true)} data-sound="open" aria-label={t("Plus", "المزيد")} aria-expanded={moreOpen} className="relative grid place-items-center py-2.5">
@@ -506,7 +504,7 @@ export function GameShell({ children }: { children: React.ReactNode }) {
             <ul data-more-list="" className="grid grid-cols-2 gap-2">
               {more.map(({ href, label, icon: Icon }) => (
                 <li key={href}>
-                  <Link href={href} onClick={() => setMoreOpen(false)} className={cx("flex h-14 items-center gap-2.5 rounded-[14px] border-2 px-3 text-[14px] font-[800]", active(href) ? "border-[#84d8ff] bg-[var(--duo-blue-50)] text-[var(--duo-blue)]" : "border-[var(--duo-grey)] text-[var(--duo-ink)]")}>
+                  <Link href={href} onClick={() => setMoreOpen(false)} className={cx("flex h-14 items-center gap-2.5 rounded-[12px] border-2 px-3 text-[14px] font-[800]", active(href) ? "border-[#84d8ff] bg-[var(--duo-blue-50)] text-[var(--duo-blue)]" : "border-[var(--duo-grey)] text-[var(--duo-ink)]")}>
                     <Icon className="size-6 shrink-0" strokeWidth={2.2} />
                     <span className="min-w-0 truncate">{label}</span>
                   </Link>
@@ -519,11 +517,11 @@ export function GameShell({ children }: { children: React.ReactNode }) {
                 setMoreOpen(false);
                 openGuide();
               }}
-              className="mt-2 flex h-14 w-full items-center gap-2.5 rounded-[14px] bg-[var(--duo-blue-50)] px-3 text-[14px] font-[800] text-[var(--duo-blue)]"
+              className="mt-2 flex h-14 w-full items-center gap-2.5 rounded-[12px] bg-[var(--duo-blue-50)] px-3 text-[14px] font-[800] text-[var(--duo-blue)]"
             >
               <CircleHelp className="size-6 shrink-0" strokeWidth={2.2} /> {t("Guide de l'application", "دليل التطبيق")}
             </button>
-            <button data-more-sound="" data-sound="switch" onClick={toggleSound} className="mt-2 flex h-14 w-full items-center gap-2.5 rounded-[14px] border-2 border-[var(--duo-grey)] px-3 text-[14px] font-[800] text-[var(--duo-ink)]">
+            <button data-more-sound="" data-sound="switch" onClick={toggleSound} className="mt-2 flex h-14 w-full items-center gap-2.5 rounded-[12px] border-2 border-[var(--duo-grey)] px-3 text-[14px] font-[800] text-[var(--duo-ink)]">
               <SoundIcon className="size-6 shrink-0" strokeWidth={2.2} /> {soundLabel}
             </button>
           </div>

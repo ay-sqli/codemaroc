@@ -67,7 +67,7 @@ export default function Distance() {
             <Baby className="size-5" />
           </span>
         </div>
-        <div className="mt-2 flex justify-between text-[11px] font-bold text-white/70">
+        <div className="mt-2 flex justify-between text-[12px] font-bold text-white/70">
           <span>{t("Je vois le danger", "أرى الخطر")}</span>
           <span>
             0 — {max} {m}

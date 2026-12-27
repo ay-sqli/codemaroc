@@ -84,6 +84,10 @@
   --shadow-1: 0 2px 0 var(--c-grey-300);
   --shadow-2: 0 4px 0 var(--c-grey-300);
   --shadow-3: 0 10px 30px rgb(30 35 40 / 0.16);
+
+  /* Carte : un seul arrondi et un seul relief dans toute l'application */
+  --card-radius: 20px;
+  --card-shadow: 0 3px 0 var(--c-grey-300);
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -92,6 +96,7 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-soft: #f8fafc;
   --color-panel: var(--c-panel);
   --color-line: var(--border);
   --color-line-strong: var(--c-grey-300);
@@ -136,6 +141,7 @@
   --radius-xl: 16px;
   --radius-2xl: 16px;
   --radius-3xl: 24px;
+  --radius-card: var(--card-radius);
 
   --color-ok-700: var(--c-green-700);
   --color-ok-500: var(--c-green-500);
@@ -146,6 +152,29 @@
   --shadow-md: var(--shadow-2);
   --shadow-lg: var(--shadow-3);
   --shadow-xl: var(--shadow-3);
+}
+
+/* Carte blanche : modèle unique (les classes Tailwind posées à côté peuvent l'ajuster). */
+@layer components {
+  .surface {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+  }
+  /* Carte cliquable : se soulève au survol, s'enfonce au clic. */
+  .surface-link {
+    transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, border-color 0.12s;
+  }
+  .surface-link:hover {
+    transform: translateY(-2px);
+    border-color: var(--c-grey-300);
+    box-shadow: 0 5px 0 var(--c-grey-300);
+  }
+  .surface-link:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--c-grey-300);
+  }
 }
 
 html {
@@ -185,6 +214,17 @@ body {
   color: var(--c-grey-975);
   letter-spacing: -0.01em;
 }
+/* Titres équilibrés sur leurs lignes, jamais un mot seul en bas d'un paragraphe. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li {
+  text-wrap: pretty;
+}
+
 .t-h1 {
   font-family: var(--font-display);
   font-size: clamp(1.625rem, 1.35rem + 1vw, 2.125rem);
@@ -247,6 +287,11 @@ body {
 /* ─────────────────────────── Version arabe ───────────────────────────
  * html[lang=ar] : police arabe en premier, interligne plus aéré,
  * flèches retournées, pas de majuscules forcées. */
+/* Le repli système de Nunito et de Jakarta contient des lettres arabes : sans ceci, il passe avant Cairo. */
+html[lang="ar"] {
+  --font-display: var(--font-ar);
+  --font-sans: var(--font-ar);
+}
 html[lang="ar"] body {
   font-family: var(--font-ar);
   font-weight: 500;
@@ -297,7 +342,8 @@ html:not([lang="ar"]) .only-ar {
 .card {
   background: var(--surface);
   border: 2px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
 }
 .btn {
   display: inline-flex;
@@ -410,6 +456,14 @@ img[data-zoom] {
   cursor: zoom-in;
 }
 
+/* Question à l'écran (QuizPlayer) : la barre « Valider » prend la place des onglets du bas. */
+html[data-quiz] .app-tabs {
+  display: none;
+}
+html[data-quiz] .app-main {
+  padding-bottom: 0;
+}
+
 /* ─────────────────────────── Mouvements ─────────────────────────── */
 @keyframes pop {
   0% {
@@ -498,7 +552,7 @@ img[data-zoom] {
   font-family: var(--font-display);
 }
 .duo-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
 }
 html[lang="ar"] .duo-h,
@@ -591,8 +645,8 @@ html[lang="ar"] .duo-btn {
 .duo-card {
   background: #fff;
   border: 2px solid var(--duo-grey);
-  border-radius: 24px;
-  box-shadow: 0 3px 0 var(--duo-grey-d);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
 }
 .duo-tile {
   --tb: var(--duo-grey);
@@ -963,12 +1017,12 @@ html[lang="ar"] .duo-btn {
   line-height: 1.8;
 }
 .fiche-card {
-  border-radius: 20px;
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
   padding: 1rem;
 }
 @media (min-width: 640px) {
   .fiche-card {
-    border-radius: 24px;
     padding: 1.75rem;
   }
 }
@@ -997,22 +1051,9 @@ html[lang="ar"] .duo-btn {
   border-radius: 999px;
 }
 .fiche-row strong,
-.fiche-visual strong {
+.fiche-caption strong {
   font-weight: 800;
   color: var(--c-grey-975);
-}
-.fiche-visual {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.6rem;
-  overflow: hidden;
-  border-radius: 18px;
-  border: 2px solid var(--border);
-  background: var(--c-grey-50);
-  font-size: 16px;
-  line-height: 1.8;
-  text-align: center;
 }
 /* Chiffres clés : pastille jaune, lisibles d'un coup d'œil */
 .fiche-num {
@@ -1026,8 +1067,8 @@ html[lang="ar"] .duo-btn {
   font-weight: 800;
   line-height: 1.6;
   white-space: nowrap;
-  direction: ltr;
-  unicode-bidi: isolate;
+  /* « 1400 درهم » se lit de droite à gauche, « 60 km/h » de gauche à droite : le sens suit l'unité. */
+  unicode-bidi: plaintext;
 }
 /* Flèches « ← » du cours (= « donc ») : pictogramme rond */
 .fiche-arrow {

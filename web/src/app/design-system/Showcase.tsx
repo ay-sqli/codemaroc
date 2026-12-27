@@ -83,7 +83,7 @@ export function Showcase() {
       <Block id="fondations" title="Fondations" desc="Couleurs sémantiques, rayons, ombres et icônes. Les composants n'utilisent que ces valeurs.">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {COLORS.map(([n, hex, use]) => (
-            <div key={hex} className="overflow-hidden rounded-[16px] border-2 border-line">
+            <div key={hex} className="overflow-hidden surface">
               <div className="h-16 border-b-2 border-line" style={{ background: hex }} />
               <div className="p-3">
                 <p className="text-sm font-semibold">{n}</p>
@@ -94,19 +94,19 @@ export function Showcase() {
           ))}
         </div>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
-          <div className="rounded-[16px] border-2 border-line p-4">
+          <div className="surface p-4">
             <p className="mb-3 text-sm font-semibold">Rayons</p>
             <div className="flex items-end gap-4">
               {[["4 px", "rounded-[12px]", "Boutons, champs"], ["8 px", "rounded-[16px]", "Cartes"], ["12 px", "rounded-[12px]", "Bandeaux"]].map(([l, c, u]) => (
                 <div key={l} className="text-center">
                   <div className={`size-14 border-2 border-brand bg-brand-50 ${c}`} />
                   <p className="mt-1 text-xs font-semibold">{l}</p>
-                  <p className="text-[11px] text-muted">{u}</p>
+                  <p className="text-[12px] text-muted">{u}</p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="rounded-[16px] border-2 border-line p-4">
+          <div className="surface p-4">
             <p className="mb-3 text-sm font-semibold">Élévation</p>
             <div className="flex gap-4">
               {[["Repos", "shadow-sm"], ["Survol", "shadow-md"], ["Dialogue", "shadow-lg"]].map(([l, c]) => (
@@ -116,7 +116,7 @@ export function Showcase() {
               ))}
             </div>
           </div>
-          <div className="rounded-[16px] border-2 border-line p-4">
+          <div className="surface p-4">
             <p className="mb-3 text-sm font-semibold">Icônes des axes (Lucide, trait 2 px)</p>
             <div className="flex flex-wrap gap-3">
               {Object.entries(MODULE_ICONS).map(([id, m]) => (
@@ -130,7 +130,7 @@ export function Showcase() {
       </Block>
 
       <Block id="typo" title="Typographie" desc="Source Sans 3 pour le latin, Noto Sans Arabic pour l'arabe. Graisses : 400 (texte), 600 (titres, boutons), 700 (logo).">
-        <div className="rounded-[16px] border-2 border-line px-5">
+        <div className="surface px-5">
           <Spec label="Display · 40/46 · 600">
             <p className="t-display">Prépare ton code en confiance</p>
           </Spec>
@@ -167,7 +167,7 @@ export function Showcase() {
       </Block>
 
       <Block id="boutons" title="Boutons" desc="Un seul bouton primaire par zone. Le secondaire (contour bleu) accompagne, le tertiaire sert aux actions de moindre importance.">
-        <div className="rounded-[16px] border-2 border-line px-5">
+        <div className="surface px-5">
           <Spec label="Variantes">
             <Button>Primaire</Button>
             <Button variant="secondary">Secondaire</Button>
@@ -194,7 +194,7 @@ export function Showcase() {
       </Block>
 
       <Block id="etiquettes" title="Étiquettes et puces">
-        <div className="rounded-[16px] border-2 border-line px-5">
+        <div className="surface px-5">
           <Spec label="Badge">
             <Badge>Neutre</Badge>
             <Badge tone="brand">Recommandé</Badge>
@@ -218,13 +218,13 @@ export function Showcase() {
 
       <Block id="formulaires" title="Formulaires">
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-4 rounded-[16px] border-2 border-line p-5">
+          <div className="space-y-4 surface p-5">
             <Field label="Adresse e-mail" required hint="Message d'aide sous le champ.">
               <Input placeholder="nom@email.com" />
             </Field>
             <SearchField placeholder="Que veux-tu réviser ?" />
           </div>
-          <div className="space-y-1 rounded-[16px] border-2 border-line p-5">
+          <div className="space-y-1 surface p-5">
             <Checkbox checked={check} onChange={setCheck} label="Case à cocher" count={16} />
             <Switch checked={sw} onChange={setSw} label="Interrupteur" />
             <div className="pt-3">
@@ -235,7 +235,7 @@ export function Showcase() {
       </Block>
 
       <Block id="navigation" title="Navigation">
-        <div className="space-y-6 rounded-[16px] border-2 border-line p-5">
+        <div className="space-y-6 surface p-5">
           <Breadcrumbs items={[{ label: "Cours", href: "#navigation" }, { label: "La route", href: "#navigation" }, { label: "Chapitre 3" }]} />
           <Tabs
             value={tab}

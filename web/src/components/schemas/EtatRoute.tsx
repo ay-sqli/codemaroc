@@ -111,7 +111,7 @@ export default function EtatRoute() {
           <button
             key={id}
             onClick={() => setSurface(id)}
-            className={`overflow-hidden rounded-[14px] border-2 text-start transition-transform active:translate-y-0.5 ${surface === id ? "border-[#d92b2b] shadow-[0_3px_0_#a81c1c]" : "border-line shadow-[0_3px_0_var(--c-grey-300)]"}`}
+            className={`overflow-hidden rounded-[12px] border-2 text-start transition-transform active:translate-y-0.5 ${surface === id ? "border-[#d92b2b] shadow-[0_3px_0_#a81c1c]" : "border-line shadow-[0_3px_0_var(--c-grey-300)]"}`}
           >
             <img src={asset(`/tiles/${SURFACES[id].tile}.webp`)} alt="" className="h-14 w-full object-cover" />
             <span className="block px-2 py-1 text-[12px] font-[800] leading-tight">{lang === "ar" ? SURFACES[id].ar : SURFACES[id].fr}</span>
@@ -179,7 +179,7 @@ export default function EtatRoute() {
           )}
           <ul className="space-y-2">
             {sf.tips.map(([fr, ar], i) => (
-              <li key={i} className="rounded-[14px] border-2 border-line bg-white p-3 text-[14px] font-[600]">
+              <li key={i} className="rounded-[12px] border-2 border-line bg-white p-3 text-[14px] font-[600]">
                 {lang === "ar" ? ar : fr}
               </li>
             ))}

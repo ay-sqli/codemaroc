@@ -13,6 +13,8 @@ export interface MdNode {
   important?: boolean;
   /** Tableau traduit (fiches françaises) : clé dans data/tables_fr.json. */
   table?: string;
+  /** Étape numérotée (1️⃣, 2️⃣… en tête de ligne) : pastille avec le chiffre à la place de la puce. */
+  step?: number;
   text: string;
   children: MdNode[];
 }
@@ -31,6 +33,9 @@ export interface MdDoc {
 function inline(s: string) {
   return s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 }
+
+/** Chiffre en touche de clavier (1️⃣) au début d'un texte. */
+const KEYCAP = /^(\d)\uFE0F?\u20E3\s*/;
 
 function plain(s: string) {
   return s.replace(/<[^>]+>/g, "").replace(/\*\*/g, "").trim();
@@ -61,7 +66,9 @@ export function parseMd(md: string): MdDoc {
     const important = m[2].startsWith("[!]");
     const marked = important ? m[2].slice(3).trim() : m[2];
     const tb = marked.match(/^\[table:([^\]]+)\]\s*/);
-    const body = tb ? marked.slice(tb[0].length) : marked;
+    const line = tb ? marked.slice(tb[0].length) : marked;
+    const st = line.match(KEYCAP);
+    const body = st ? line.slice(st[0].length) : line;
     // Image en tête de ligne = illustration de la ligne ; ailleurs, petite image dans le texte.
     const im = body.match(/^<img src="([^"]+)"(?: class="(\w+)")?>/);
     const rest = im ? body.slice(im[0].length).trim() : body;
@@ -71,6 +78,7 @@ export function parseMd(md: string): MdDoc {
       imgClass: im?.[2],
       important,
       table: tb?.[1],
+      step: st ? Number(st[1]) : undefined,
       text: plain(body),
       children: [],
     };
@@ -83,7 +91,13 @@ export function parseMd(md: string): MdDoc {
 }
 
 /** Sépare « 🛑 1. Titre » en morceaux pour l'affichage. */
-export function splitTitle(t: string) {
+export function splitTitle(raw: string) {
+  // « 1️⃣ 2️⃣ 3️⃣ 1. Titre » : un seul repère suffit.
+  // Espace insécable avant « ? ! : ; » : le signe ne passe jamais seul à la ligne.
+  const t = raw.replace(/^(?:\d\uFE0F?\u20E3\s*)+(?=\d\uFE0F?\u20E3)/, "")
+    .replace(/ ([?!:;»])/g, "\u00a0$1")
+    // « sont-ils » : pas de coupure après le trait d'union (U+2060, invisible).
+    .replace(/-(?=(?:ils?|elles?|on|t-)(?![A-Za-zÀ-ÿ]))/g, "-\u2060");
   const m = t.match(/^(\S+)\s+(?:(\d+)\.\s*)?(.*)$/u);
   if (!m) return { emoji: "", num: "", title: t };
   return { emoji: m[1], num: m[2] ?? "", title: m[3].trim() };

@@ -177,7 +177,7 @@ export default function Usagers() {
 
       <div className="grid gap-3 md:grid-cols-3">
         {byKind.map(({ kd, list }) => (
-          <section key={kd} className="rounded-[16px] border-2 border-line bg-white p-3">
+          <section key={kd} className="surface p-3">
             <p className="mb-2 text-[14px] font-[800]" style={{ color: KIND[kd].c }}>
               {lang === "ar" ? KIND[kd].ar : KIND[kd].fr}
             </p>
@@ -185,7 +185,7 @@ export default function Usagers() {
               {list.map((u) => (
                 <li key={u.v} className="text-center">
                   <img src={vehicleSrc(u.v)} alt="" className="mx-auto h-14 w-auto" />
-                  <span className="mt-1 block text-[11px] font-[700] leading-tight text-muted">{lang === "ar" ? u.ar : u.fr}</span>
+                  <span className="mt-1 block text-[12px] font-[700] leading-tight text-muted">{lang === "ar" ? u.ar : u.fr}</span>
                 </li>
               ))}
             </ul>

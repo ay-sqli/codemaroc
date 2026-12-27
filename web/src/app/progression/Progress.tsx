@@ -8,7 +8,7 @@ import { downloadBackup, importState, resetState, streak, updateSettings, useSto
 import { useBank } from "@/lib/questions";
 import { useLang } from "@/lib/i18n";
 import { LangSwitch } from "@/components/AppShell";
-import { Button, Field, Input, ModuleIcon, PageHeader, SectionHeader, Stat, cx } from "@/components/ui";
+import { AXIS_ILLUS, Button, Field, Illustration, Input, PageHeader, SectionHeader, Stat, cx } from "@/components/ui";
 
 export function Progress() {
   const { lang, t } = useLang();
@@ -85,12 +85,12 @@ export function Progress() {
 
       <section>
         <SectionHeader title={t("Activité des 30 derniers jours", "النشاط خلال آخر 30 يوما")} />
-        <div className="rounded-[16px] border-2 border-line p-5">
+        <div className="surface p-5">
           <div className="flex h-32 items-end gap-1">
             {last30.map((d) => (
               <div
                 key={d.d}
-                className={cx("flex-1 rounded-t-[2px]", d.n ? "bg-brand" : "bg-[#e1e6ee]")}
+                className={cx("flex-1 rounded-t-[4px]", d.n ? "bg-ok" : "bg-line")}
                 style={{ height: `${Math.max(4, (d.n / maxDay) * 100)}%` }}
                 title={t(`${d.d} : ${d.n} questions`, `${d.d}: ${d.n} سؤالا`)}
               />
@@ -107,23 +107,25 @@ export function Progress() {
         <SectionHeader
           title={t("Maîtrise par axe", "الإتقان حسب المحور")}
           desc={t(
-            "Barre bleue : questions réussies au dernier essai. Barre orange : vues mais ratées.",
-            "الشريط الأزرق: أسئلة صحيحة في آخر محاولة. الشريط البرتقالي: أسئلة رأيتها لكنك أخطأت فيها.",
+            "Barre verte : questions réussies au dernier essai. Barre orange : vues mais ratées.",
+            "الشريط الأخضر: أسئلة صحيحة في آخر محاولة. الشريط البرتقالي: أسئلة رأيتها لكنك أخطأت فيها.",
           )}
         />
-        <div className="divide-y divide-line rounded-[16px] border-2 border-line">
+        <div className="surface divide-y divide-line overflow-hidden">
           {perModule.map(({ m, seen, ok, total, read: r }) => (
             <div key={m.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
               <div className="flex items-center gap-3 sm:w-72">
-                <ModuleIcon id={m.id} size="md" />
+                <span className="relative block h-14 w-20 shrink-0 overflow-hidden rounded-[12px]">
+                  <Illustration name={AXIS_ILLUS[m.id]} />
+                </span>
                 <div>
                   <p className="font-semibold">{nameOf(m, lang)}</p>
                   <p className="text-xs text-muted">{t(`${r}/${m.chapters.length} fiches lues`, `${r}/${m.chapters.length} ملخصات مقروءة`)}</p>
                 </div>
               </div>
               <div className="flex-1">
-                <div className="flex h-1.5 overflow-hidden rounded-full bg-[#e1e6ee]">
-                  <div className="bg-brand" style={{ width: `${total ? (ok / total) * 100 : 0}%` }} />
+                <div className="flex h-2.5 overflow-hidden rounded-full bg-line">
+                  <div className="bg-ok" style={{ width: `${total ? (ok / total) * 100 : 0}%` }} />
                   <div className="bg-warn-500" style={{ width: `${total ? ((seen - ok) / total) * 100 : 0}%` }} />
                 </div>
                 <p className="mt-1.5 text-xs text-muted">
@@ -136,7 +138,7 @@ export function Progress() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-[16px] border-2 border-line p-5">
+        <section className="surface p-5">
           <h2 className="t-h4 mb-4">{t("Réglages", "الإعدادات")}</h2>
           <div className="space-y-4">
             <Field label={t("Langue du site", "لغة الموقع")} hint={t("Le site existe en français et en arabe.", "الموقع متوفر بالفرنسية والعربية.")}>
@@ -159,7 +161,7 @@ export function Progress() {
           </div>
         </section>
 
-        <section className="rounded-[16px] border-2 border-line p-5">
+        <section className="surface p-5">
           <h2 className="t-h4 mb-2">{t("Sauvegarde", "الحفظ")}</h2>
           <p className="mb-4 text-sm text-ink-2">
             {t(

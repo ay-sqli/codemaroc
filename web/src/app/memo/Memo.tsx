@@ -25,7 +25,7 @@ function FlashCard({ item }: { item: MemoItem }) {
       onClick={() => setFlip((f) => !f)}
       aria-pressed={flip}
       className={cx(
-        "flex min-h-40 flex-col rounded-[20px] border-2 bg-white p-4 text-start shadow-[0_3px_0_var(--c-grey-300)] transition-transform active:translate-y-0.5 sm:p-5",
+        "flex min-h-40 w-full flex-col rounded-[20px] border-2 bg-white p-4 text-start shadow-[0_3px_0_var(--c-grey-300)] transition-transform active:translate-y-0.5 sm:p-5",
         flip ? "border-[#2980b9]" : "border-line",
       )}
     >
@@ -113,7 +113,7 @@ export function Memo() {
 
       <section className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="space-y-5">
-          <div className="flex items-start gap-4 rounded-[24px] border-2 border-line bg-white p-4 shadow-[0_4px_0_var(--c-grey-300)] sm:p-5">
+          <div className="flex items-start gap-4 surface p-4 sm:p-5">
             <img src={asset("/mascot/teacher.webp")} alt="" className="h-20 w-auto shrink-0 sm:h-24" />
             <div className="min-w-0">
               <h2 className="text-[20px] font-[800] leading-snug text-[var(--c-grey-975)] sm:text-[24px]">{gt.title}</h2>
@@ -124,13 +124,13 @@ export function Memo() {
             {group.items.map((raw, i) => {
               const it = memoText(raw, lang);
               return (
-                <li key={raw.q} className="flex flex-col overflow-hidden rounded-[22px] border-2 border-line bg-white shadow-[0_4px_0_var(--c-grey-300)]">
+                <li key={raw.q} className="flex flex-col overflow-hidden surface">
                   <div className="flex items-start gap-3 p-4 pb-3 sm:p-5 sm:pb-3">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-[#d92b2b] text-[14px] font-[800] text-white">{i + 1}</span>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-[12px] bg-[#d92b2b] text-[14px] font-[800] text-white">{i + 1}</span>
                     <h3 className={cx("text-[17px] font-[800] leading-snug text-[var(--c-grey-975)] sm:text-[18px]", HAS_AR.test(it.q) && "ar")}>{it.q}</h3>
                   </div>
                   <p
-                    className={cx("mx-4 rounded-[14px] bg-[#ebf5fb] px-3.5 py-3 text-[16px] font-[600] leading-[1.85] text-ink sm:mx-5", HAS_AR.test(it.a) && "ar")}
+                    className={cx("mx-4 rounded-[12px] bg-[#ebf5fb] px-3.5 py-3 text-[16px] font-[600] leading-[1.85] text-ink sm:mx-5", HAS_AR.test(it.a) && "ar")}
                     dangerouslySetInnerHTML={rich(it.a, lang)}
                   />
                   <div className="mt-auto flex items-start gap-2.5 px-4 pb-4 pt-3 sm:px-5 sm:pb-5">

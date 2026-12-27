@@ -162,7 +162,8 @@ export function schemaForChapter(slug: string) {
 }
 
 export function schemaTitle(m: SchemaMeta, lang: "fr" | "ar") {
-  return lang === "ar" ? m.titleAr : m.title;
+  // Espace insécable avant « ? » : le signe ne passe jamais seul à la ligne.
+  return lang === "ar" ? m.titleAr : m.title.replace(/ ([?!:])/g, "\u00a0$1");
 }
 export function schemaDesc(m: SchemaMeta, lang: "fr" | "ar") {
   return lang === "ar" ? m.descAr : m.desc;

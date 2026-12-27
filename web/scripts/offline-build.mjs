@@ -32,10 +32,12 @@ const PAGES = [
   "/tableau-de-bord/",
 ];
 
-// Fichiers de base (≈ 8 Mo) : questions, logo, décor, carte du parcours, mascotte, icônes, sons de l'interface.
+// Fichiers de base (≈ 9 Mo) : questions, logo, décor, carte du parcours, mascotte, icônes, sons de l'interface,
+// et les scènes des écrans principaux (modes d'entraînement et axes).
 const core = [
   ...filesIn(["data"], /\.json$/i),
   ...filesIn(["brand", "carte", "decor", "mascot", "icons", "sfx"]),
+  ...filesIn(["illus"], /[\\/](mode|axe)-[^\\/]+$/),
   join(pub, "icon-192.png"),
   join(pub, "icon-512.png"),
 ].map(toUrl);
@@ -44,7 +46,7 @@ core.push("/offline-files.json");
 // À la demande : une fiche par chapitre de cours, puis toutes les images et tous les sons.
 const modules = JSON.parse(readFileSync(join(root, "src", "data", "courses.json"), "utf8"));
 const coursePages = modules.flatMap((m) => m.chapters.map((c) => `/cours/${c.slug}/`));
-const extra = filesIn(["media", "exam_bank", "tiles", "vehicles", "voyants", "guide"]);
+const extra = filesIn(["media", "exam_bank", "tiles", "vehicles", "voyants", "guide", "illus"]);
 // Les enregistrements audio des questions officielles n'existent qu'en arabe (cachés en français) : marqués « ar ».
 const files = [
   // Taille approximative d'une fiche (page + illustrations déjà comptées dans les images).

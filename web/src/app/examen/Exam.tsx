@@ -2,14 +2,13 @@
 
 import { BackBar } from "@/components/BackButton";
 import { useCallback, useMemo, useState } from "react";
-import { Clock, Headphones, Keyboard, ListChecks } from "lucide-react";
 import { useBank } from "@/lib/questions";
 import { buildExam } from "@/lib/select";
 import { recordExam, updateSettings, useStore } from "@/lib/store";
 import type { Question } from "@/lib/types";
 import { QuizPlayer, type QuizResult } from "@/components/QuizPlayer";
 import { Results } from "@/components/Results";
-import { Badge, Button, Callout, EmptyState, Switch } from "@/components/ui";
+import { Badge, Button, Callout, EmptyState, Illustration, Switch, cx } from "@/components/ui";
 import { fmtDate, useLang } from "@/lib/i18n";
 
 export function Exam() {
@@ -46,61 +45,40 @@ export function Exam() {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <BackBar items={[{ label: t("Accueil", "الرئيسية"), href: "/" }, { label: t("Examen blanc", "امتحان تجريبي") }]} />
-      <header className="space-y-3">
-        <Badge tone="brand">{t("Évaluation notée", "تقييم بنقطة")}</Badge>
-        <h1 className="t-h1">{t("Examen blanc du permis B", "الامتحان التجريبي لرخصة السياقة صنف ب")}</h1>
-        <p className="text-base text-ink-2">
-          {t(
-            "Comme le jour J : une image et des cases 1 à 4 avec une ou plusieurs bonnes réponses. La correction n'apparaît qu'à la fin.",
-            "كما في يوم الامتحان: صورة، وتسجيل صوتي بالعربية، وخانات من 1 إلى 4 بجواب صحيح واحد أو أكثر. لا يظهر التصحيح إلا في النهاية.",
-          )}
-        </p>
-      </header>
-
-      <section className="rounded-[16px] border-2 border-line">
-        <dl className="grid divide-line sm:grid-cols-2 sm:divide-x">
-          <div className="flex gap-3 p-5">
-            <ListChecks className="size-5 shrink-0 text-ink-2" />
-            <div>
-              <dt className="text-sm text-muted">{t("Questions", "الأسئلة")}</dt>
-              <dd className="font-semibold">{t("40 questions, tirées de la banque officielle", "40 سؤالا من البنك الرسمي")}</dd>
-            </div>
+      <section className="surface overflow-hidden">
+        <div className="relative aspect-[16/9] sm:aspect-[21/9]">
+          <Illustration name="mode-exam" />
+        </div>
+        <div className="space-y-5 p-5 sm:p-8">
+          <div className="space-y-2">
+            <h1 className="t-h1">{t("Examen blanc du permis\u00a0B", "الامتحان التجريبي لرخصة السياقة صنف ب")}</h1>
+            <p className="text-base text-ink-2">
+              {t(
+                "Comme le jour J : une image et des cases 1 à 4 avec une ou plusieurs bonnes réponses. La correction n'apparaît qu'à la fin.",
+                "كما في يوم الامتحان: صورة، وتسجيل صوتي بالعربية، وخانات من 1 إلى 4 بجواب صحيح واحد أو أكثر. لا يظهر التصحيح إلا في النهاية.",
+              )}
+            </p>
           </div>
-          <div className="flex gap-3 border-t-2 border-line p-5 sm:border-t-0">
-            <Clock className="size-5 shrink-0 text-ink-2" />
-            <div>
-              <dt className="text-sm text-muted">{t("Temps", "الوقت")}</dt>
-              <dd className="font-semibold">{t("30 secondes par question", "30 ثانية لكل سؤال")}</dd>
-            </div>
-          </div>
-          {lang === "ar" && (
-            <div className="flex gap-3 border-t-2 border-line p-5">
-              <Headphones className="size-5 shrink-0 text-ink-2" />
-              <div>
-                <dt className="text-sm text-muted">الصوت</dt>
-                <dd className="font-semibold">السؤال مقروء بالعربية</dd>
+          <dl className="grid grid-cols-3 gap-2 text-center sm:gap-3">
+            {[
+              { v: "40", l: t("questions officielles", "سؤالا رسميا") },
+              { v: t("30 s", "30 ث"), l: t("par question", "لكل سؤال") },
+              { v: "32", l: t("bonnes réponses pour réussir", "جوابا صحيحا للنجاح") },
+            ].map((x) => (
+              <div key={x.l} className="flex flex-col-reverse justify-end rounded-[12px] bg-panel px-2 py-3">
+                <dt className="text-[13px] leading-snug text-muted">{x.l}</dt>
+                <dd className="duo-h text-2xl sm:text-3xl">{x.v}</dd>
               </div>
-            </div>
-          )}
-          <div className="flex gap-3 border-t-2 border-line p-5">
-            <Keyboard className="size-5 shrink-0 text-ink-2" />
-            <div>
-              <dt className="text-sm text-muted">{t("Clavier", "لوحة المفاتيح")}</dt>
-              <dd className="font-semibold">{t("Touches 1 à 4, puis Entrée", "المفاتيح من 1 إلى 4، ثم مفتاح الإدخال")}</dd>
-            </div>
-          </div>
-        </dl>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-line bg-panel px-5 py-4">
-          <p className="text-sm">
-            {t("Note pour réussir :", "النقطة المطلوبة للنجاح:")} <b className="font-semibold">32 / 40 (80 %)</b>
-          </p>
-          <Button size="lg" disabled={!bank} onClick={() => bank && setQs(buildExam(bank))}>
+            ))}
+          </dl>
+          <Button size="lg" className="w-full" disabled={!bank} onClick={() => bank && setQs(buildExam(bank))}>
             {bank ? t("Commencer l'examen", "ابدأ الامتحان") : t("Chargement…", "جار التحميل…")}
           </Button>
+          <p className="hidden text-center text-sm text-muted md:block">{t("Au clavier : touches 1 à 4, puis Entrée.", "بلوحة المفاتيح: المفاتيح من 1 إلى 4، ثم مفتاح الإدخال.")}</p>
         </div>
       </section>
 
-      <section className="rounded-[16px] border-2 border-line p-5">
+      <section className="surface p-5">
         <h2 className="t-h4 mb-1">{t("Réglages", "الإعدادات")}</h2>
         <div className="divide-y divide-line">
           <Switch checked={settings.timer} onChange={(v) => updateSettings({ timer: v })} label={t("Chronomètre de 30 secondes par question", "مؤقت 30 ثانية لكل سؤال")} />
@@ -113,43 +91,31 @@ export function Exam() {
           <h2 className="t-h3">{t("Tes tentatives", "محاولاتك")}</h2>
           {exams.length > 0 && (
             <p className="text-sm text-muted">
-              {t("Meilleure note :", "أفضل نقطة:")} <b className="font-semibold text-ink">{best} / 40</b> ·{" "}
+              {t("Meilleure note :", "أفضل نقطة:")} <b className="font-semibold text-ink"><span dir="ltr">{best} / 40</span></b> ·{" "}
               {t(`${passed} réussite${passed > 1 ? "s" : ""} sur ${exams.length}`, `${passed} نجاح من أصل ${exams.length}`)}
             </p>
           )}
         </div>
         {history.length ? (
-          <div className="overflow-x-auto rounded-[16px] border-2 border-line">
-            <table className="w-full text-sm">
-              <thead className="bg-panel text-start text-muted">
-                <tr>
-                  <th className="px-4 py-3 text-start font-semibold">{t("Date", "التاريخ")}</th>
-                  <th className="px-4 py-3 text-start font-semibold">{t("Note", "النقطة")}</th>
-                  <th className="px-4 py-3 text-start font-semibold">{t("Durée", "المدة")}</th>
-                  <th className="px-4 py-3 text-start font-semibold">{t("Statut", "الحالة")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {history.map((e) => {
-                  const ok = e.score >= Math.ceil(e.total * 0.8);
-                  return (
-                    <tr key={e.ts}>
-                      <td className="px-4 py-3">{fmtDate(e.ts, lang, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
-                      <td className="px-4 py-3 font-semibold">
-                        {e.score} / {e.total}
-                      </td>
-                      <td className="px-4 py-3 text-muted">
-                        {t(`${Math.floor(e.seconds / 60)} min ${e.seconds % 60} s`, `${Math.floor(e.seconds / 60)} د ${e.seconds % 60} ث`)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge tone={ok ? "success" : "error"}>{ok ? t("Réussi", "ناجح") : t("Non réussi", "غير ناجح")}</Badge>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ul className="surface divide-y divide-line overflow-hidden">
+            {history.map((e) => {
+              const ok = e.score >= Math.ceil(e.total * 0.8);
+              return (
+                <li key={e.ts} className="flex items-center gap-4 px-4 py-3 sm:px-5">
+                  <span className={cx("duo-h w-20 shrink-0 text-xl", ok ? "!text-ok" : "!text-ko")} dir="ltr">
+                    {e.score} / {e.total}
+                  </span>
+                  <span className="min-w-0 flex-1 text-[13px] leading-snug text-muted sm:text-sm">
+                    <span className="block font-[700] text-ink-2">{fmtDate(e.ts, lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                    {t(`${Math.floor(e.seconds / 60)} min ${e.seconds % 60} s`, `${Math.floor(e.seconds / 60)} د ${e.seconds % 60} ث`)}
+                  </span>
+                  <Badge tone={ok ? "success" : "error"} className="shrink-0 whitespace-nowrap">
+                    {ok ? t("Réussi", "ناجح") : t("Non réussi", "غير ناجح")}
+                  </Badge>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
           <EmptyState
               mascot="timer"

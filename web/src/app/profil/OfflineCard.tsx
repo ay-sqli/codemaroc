@@ -84,7 +84,7 @@ export function OfflineCard() {
   const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
 
   return (
-    <section className="rounded-[20px] border-2 border-line bg-white p-4 shadow-[0_4px_0_var(--c-grey-300)] sm:rounded-[24px] sm:p-6">
+    <section className="surface p-4 sm:p-6">
       <div className="mb-2 flex items-center gap-2">
         <CloudDownload className="size-5 shrink-0 text-[var(--c-grey-500)]" strokeWidth={2.4} />
         <h2 className="min-w-0 flex-1 text-[17px] font-[800] text-[var(--c-grey-975)] sm:text-[18px]">{t("Utiliser sans réseau", "الاستعمال بدون إنترنت")}</h2>

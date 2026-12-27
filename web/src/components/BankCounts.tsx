@@ -21,7 +21,7 @@ export function BankCounts() {
         </span>
       ))}
       <span>
-        · <b className="font-semibold text-ink">{bank.official.length + bank.rules.length + bank.signs.length}</b> {t("au total", "في المجموع")}
+        <b className="font-semibold text-ink">{bank.official.length + bank.rules.length + bank.signs.length}</b> {t("au total", "في المجموع")}
       </span>
     </p>
   );

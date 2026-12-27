@@ -5,9 +5,9 @@ import { asset } from "./base";
  * par un visuel de l'app (tuile, véhicule, voyant, mascotte) choisi d'après ses mots-clés.
  */
 
-/** Chiffres avec leur unité éventuelle (km/h, m, %, points, DH…). */
+/** Chiffres avec leur unité éventuelle (km/h, m, %, points, DH…). Pas les rangs (1re, 2e) ni les codes (A1). */
 const NUM =
-  /(\d+(?:[.,]\d+)?(?:\s?(?:%|كلم\/س|كلم\/الساعة|كلم|km\/h|km|متر|أمتار|سنتيمتر|ثانية|ثوان|ثوانٍ|دقيقة|دقائق|ساعة|ساعات|سنة|سنوات|يوما|أيام|درهم|دراهم|DH|نقطة|نقط|طن|غرام|g\/l|ملغ|°|jours?|ans|mois|heures?|secondes?|minutes?|mètres?|points?|pts|dirhams?|tonnes?|(?:m|s|h|t|g)(?=[\s.,;:)\]]|$)|م(?=[\s.,،؛:)\]]|$)|ث(?=[\s.,،؛:)\]]|$)))?)/g;
+  /(?<![A-Za-z\d])(\d+(?:[.,]\d+)?(?:\s?(?:%|كلم\/س|كلم\/الساعة|كلم|km\/h|km|متر|أمتار|سنتيمتر|ثانية|ثوان|ثوانٍ|دقيقة|دقائق|ساعة|ساعات|سنة|سنوات|يوما|أيام|درهم|دراهم|DH|نقطة|نقط|طن|غرام|g\/l|ملغ|°|jours?|ans|mois|heures?|secondes?|minutes?|mètres?|points?|pts|dirhams?|tonnes?|(?:m|s|h|t|g)(?=[\s.,;:)\]]|$)|م(?=[\s.,،؛:)\]]|$)|ث(?=[\s.,،؛:)\]]|$)))?)(?!\d|(?:re|er|ère|e|ème|nde?)(?![A-Za-zÀ-ÿ]))/g;
 
 /** Met en évidence chiffres et flèches dans le HTML d'une ligne de fiche (sans toucher aux balises). */
 export function enrich(html: string) {
@@ -17,7 +17,11 @@ export function enrich(html: string) {
       part.startsWith("<")
         ? part
         : part
+            // Ponctuation jamais seule en début de ligne : « 60 km/h, » et « ordinaire : » restent d'un bloc.
+            .replace(/ ([?!:;»؟])/g, "\u00a0$1")
+            .replace(/« /g, "«\u00a0")
             .replace(NUM, '<b class="fiche-num">$1</b>')
+            .replace(/(<b class="fiche-num">[^<]*<\/b>)([.,;:)»،؛؟]+)/g, '<span class="whitespace-nowrap">$1$2</span>')
             .replace(/\s*(←|→|⬅|➡|⟵|⟶)\s*/g, ' <span class="fiche-arrow" aria-hidden="true">$1</span> ')
             .replace(/\s=\s/g, ' <span class="fiche-eq">=</span> '),
     )

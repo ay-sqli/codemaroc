@@ -7,9 +7,11 @@ import { removeFromNotebook, SRS_INTERVALS, useStore } from "@/lib/store";
 import { getChapter, nameOf } from "@/lib/courses";
 import { RichText } from "@/components/RichText";
 import { useLang } from "@/lib/i18n";
+import { BackBar } from "@/components/BackButton";
 import { Correction, qText } from "@/components/QuizPlayer";
+import { QuestionThumb } from "@/components/QuestionThumb";
 import {
-  Badge, Breadcrumbs, ButtonLink, Callout, EmptyState, IconButton, ModuleIcon, PageHeader, Skeleton, Tabs, cx,
+  Badge, ButtonLink, Callout, EmptyState, IconButton, PageHeader, Skeleton, cx,
 } from "@/components/ui";
 
 type Filter = "due" | "1" | "2" | "3" | "4" | "5";
@@ -56,7 +58,7 @@ export function Notebook() {
   return (
     <div className="space-y-8">
       <div className="space-y-4">
-        <Breadcrumbs items={[{ label: t("Accueil", "الرئيسية"), href: "/" }, { label: t("Carnet d'erreurs", "دفتر الأخطاء") }]} />
+        <BackBar items={[{ label: t("Accueil", "الرئيسية"), href: "/" }, { label: t("Carnet d'erreurs", "دفتر الأخطاء") }]} />
         <PageHeader
           title={t("Carnet d'erreurs", "دفتر الأخطاء")}
           desc={t(
@@ -71,38 +73,28 @@ export function Notebook() {
         />
       </div>
 
-      {reminders.length > 0 && (
-        <Callout tone="tip" title={t("Tes rappels « à ne plus oublier »", "تذكيراتك « حتى لا تنسى »")}>
-          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-            {reminders.map((r) => {
-              const txt = qText(r.q!, lang).rappel!;
-              return (
-                <li key={r.id} className="flex items-start justify-between gap-3 rounded-[12px] bg-white p-3 text-[15px] text-ink">
-                  <RichText text={txt} max={2} />
-                  <Badge tone="error" className="shrink-0">
-                    {t(`${r.stat?.ko ?? 1}× raté`, `${r.stat?.ko ?? 1}× خطأ`)}
-                  </Badge>
-                </li>
-              );
-            })}
-          </ul>
-        </Callout>
-      )}
-
       <div>
-        <Tabs
-          value={filter}
-          onChange={setFilter}
-          items={[
-            { id: "due", label: t("À réviser", "للمراجعة"), count: due.length },
-            ...[1, 2, 3, 4].map((b) => ({
-              id: String(b) as Filter,
-              label: t(`Boîte ${b} · +${SRS_INTERVALS[b]} j`, `العلبة ${b} · +${SRS_INTERVALS[b]} ي`),
-              count: boxes[b - 1],
-            })),
-            { id: "5", label: t("Maîtrisées", "متقنة"), count: boxes[4] },
-          ]}
-        />
+        {/* Les boîtes de révision, de « à réviser » à « maîtrisées » : une case chacune, toujours toutes visibles. */}
+        <div role="tablist" className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
+          {(
+            [
+              { id: "due", label: t("À réviser", "للمراجعة"), n: due.length },
+              ...[1, 2, 3, 4].map((b) => ({ id: String(b) as Filter, label: t(`Boîte ${b} · ${SRS_INTERVALS[b]} j`, `العلبة ${b} · ${SRS_INTERVALS[b]} ي`), n: boxes[b - 1] })),
+              { id: "5", label: t("Maîtrisées", "متقنة"), n: boxes[4] },
+            ] as { id: Filter; label: string; n: number }[]
+          ).map((x) => (
+            <button
+              key={x.id}
+              role="tab"
+              aria-selected={filter === x.id}
+              onClick={() => setFilter(x.id)}
+              className={cx("surface surface-link px-2 py-3 text-center", filter === x.id && "!border-brand !bg-brand-50")}
+            >
+              <span className={cx("duo-h block text-2xl", filter === x.id && "!text-brand")}>{x.n}</span>
+              <span className={cx("mt-0.5 block text-[12px] font-[700] leading-tight sm:text-[13px]", filter === x.id ? "text-brand" : "text-muted")}>{x.label}</span>
+            </button>
+          ))}
+        </div>
 
         <div className="pt-6">
           {!bank ? (
@@ -122,7 +114,7 @@ export function Notebook() {
               }
             />
           ) : (
-            <div className="divide-y divide-line rounded-[16px] border-2 border-line">
+            <div className="surface divide-y divide-line overflow-hidden">
               {shown.map((it) => {
                 const q = it.q!;
                 const ch = getChapter(q.chapter);
@@ -132,13 +124,9 @@ export function Notebook() {
                   <div key={it.id}>
                     <div className="flex items-center gap-3 p-3">
                       <button aria-expanded={isOpen} className="flex min-w-0 flex-1 items-center gap-3 text-start" onClick={() => setOpen(isOpen ? null : it.id)}>
-                        {q.img ? (
-                          <img src={q.img} alt="" className="h-14 w-20 shrink-0 rounded-[12px] border-2 border-line bg-white object-cover" />
-                        ) : (
-                          <span className="grid h-14 w-20 shrink-0 place-items-center rounded-[12px] bg-panel">{ch && <ModuleIcon id={ch.module} />}</span>
-                        )}
+                        <QuestionThumb q={q} />
                         <span className="min-w-0 flex-1">
-                          <span className="line-clamp-2 text-[15px] text-ink">{qText(q, lang).prompt}</span>
+                          <span className="line-clamp-3 text-[15px] leading-snug text-ink">{qText(q, lang).prompt}</span>
                           <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                             {ch && <span>{nameOf(ch, lang)}</span>}
                             <span>{it.box < 5 && it.due <= now ? t("À réviser", "للمراجعة") : lang === "ar" ? box[1] : box[0]}</span>
@@ -171,6 +159,24 @@ export function Notebook() {
           )}
         </div>
       </div>
+
+      {reminders.length > 0 && (
+        <Callout tone="tip" title={t("Tes rappels « à ne plus oublier »", "تذكيراتك « حتى لا تنسى »")}>
+          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+            {reminders.map((r) => {
+              const txt = qText(r.q!, lang).rappel!;
+              return (
+                <li key={r.id} className="flex items-start justify-between gap-3 rounded-[12px] bg-white p-3 text-[15px] text-ink">
+                  <RichText text={txt} max={2} />
+                  <Badge tone="error" className="shrink-0">
+                    {t(`${r.stat?.ko ?? 1}× raté`, `${r.stat?.ko ?? 1}× خطأ`)}
+                  </Badge>
+                </li>
+              );
+            })}
+          </ul>
+        </Callout>
+      )}
     </div>
   );
 }

@@ -2,12 +2,11 @@
 
 import { BackBar } from "@/components/BackButton";
 import { useEffect, useState } from "react";
-import { ArrowRight, Shapes } from "lucide-react";
-import { SCHEMAS, SCHEMA_ICONS, SchemaModal } from "@/components/schemas";
-import { getChapter, nameOf } from "@/lib/courses";
+import { Play } from "lucide-react";
+import { SCHEMAS, SchemaModal } from "@/components/schemas";
 import { schemaDesc, schemaTitle } from "@/lib/schemaMeta";
 import { useLang } from "@/lib/i18n";
-import { PageHeader } from "@/components/ui";
+import { Illustration, PageHeader } from "@/components/ui";
 
 export function SchemasGrid() {
   const { lang, t } = useLang();
@@ -33,41 +32,21 @@ export function SchemasGrid() {
           )}
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Object.entries(SCHEMAS).map(([id, s]) => {
-          const Icon = SCHEMA_ICONS[id] ?? Shapes;
-          const ch = s.chapters
-            .map((c) => getChapter(c))
-            .filter((c) => !!c)
-            .map((c) => nameOf(c!, lang))
-            .slice(0, 2);
-          return (
-            <button
-              key={id}
-              onClick={() => setOpen(id)}
-              className="group flex flex-col overflow-hidden rounded-[16px] border-2 border-line bg-white text-start transition-shadow hover:shadow-md"
-            >
-              <span className="grid aspect-[16/7] w-full place-items-center bg-panel">
-                <span className="grid size-14 place-items-center rounded-[16px] bg-white text-brand shadow-sm">
-                  <Icon className="size-7" strokeWidth={1.75} />
-                </span>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        {Object.entries(SCHEMAS).map(([id, s]) => (
+          <button key={id} onClick={() => setOpen(id)} className="surface surface-link group flex flex-col overflow-hidden text-start">
+            <span className="relative block aspect-[16/9] w-full overflow-hidden bg-panel">
+              <Illustration name={`schema-${id}`} />
+              <span className="absolute bottom-2 end-2 grid size-9 place-items-center rounded-full bg-white text-brand shadow-[0_2px_0_rgb(0_0_0/0.2)]" aria-hidden="true">
+                <Play className="size-4 translate-x-px fill-current" />
               </span>
-              <span className="flex flex-1 flex-col gap-1 p-4">
-                <span className="text-xs text-muted">{t("Schéma interactif", "رسم تفاعلي")}</span>
-                <span className="text-base font-semibold text-ink group-hover:underline">{schemaTitle(s, lang)}</span>
-                <span className="text-sm text-ink-2">{schemaDesc(s, lang)}</span>
-                {ch.length > 0 && (
-                  <span className="mt-auto pt-2 text-xs text-muted">
-                    {t("Lié à :", "مرتبط بـ:")} {ch.join(" · ")}
-                  </span>
-                )}
-                <span className="link mt-2 inline-flex items-center gap-1 text-sm">
-                  {t("Ouvrir", "فتح")} <ArrowRight className="size-4" />
-                </span>
-              </span>
-            </button>
-          );
-        })}
+            </span>
+            <span className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
+              <span className="text-[15px] font-[800] leading-snug text-ink sm:text-base">{schemaTitle(s, lang)}</span>
+              <span className="text-[13px] leading-snug text-muted sm:text-sm">{schemaDesc(s, lang)}</span>
+            </span>
+          </button>
+        ))}
       </div>
       {open && (
         <SchemaModal

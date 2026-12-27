@@ -7,7 +7,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 // Boutons « en relief » : ombre pleine de 4 px sous le bouton, qui s'écrase au clic.
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-[14px] font-[800] uppercase tracking-[0.05em] leading-tight whitespace-nowrap " +
+  "inline-flex items-center justify-center gap-2 rounded-[12px] font-[800] uppercase tracking-[0.05em] leading-tight whitespace-nowrap " +
   "font-[family-name:var(--font-display)] transition-[filter,transform,box-shadow] duration-75 ease-out active:translate-y-[4px] active:shadow-none rtl:tracking-normal " +
   "disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 aria-disabled:pointer-events-none aria-disabled:opacity-50";
 

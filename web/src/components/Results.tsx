@@ -5,9 +5,10 @@ import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, ChevronDown, NotebookPen, RotateCcw, XCircle } from "lucide-react";
 import type { QuizResult } from "./QuizPlayer";
 import { Correction, qText } from "./QuizPlayer";
+import { QuestionThumb } from "./QuestionThumb";
 import { countLabel, useLang } from "@/lib/i18n";
 import { getChapter, nameOf } from "@/lib/courses";
-import { Badge, Button, ButtonLink, ModuleIcon, ProgressRing, cx } from "./ui";
+import { AXIS_ILLUS, Badge, Button, ButtonLink, Illustration, ProgressRing, cx } from "./ui";
 import { asset } from "@/lib/base";
 import { sfx } from "./game/sounds";
 
@@ -38,8 +39,8 @@ export function Results({
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       {/* Note obtenue */}
-      <section className="rounded-[16px] border-2 border-line">
-        <div className={cx("flex items-center gap-2 rounded-t-[16px] px-5 py-3 text-sm font-semibold", pass ? "bg-ok-50 text-[#137333]" : "bg-ko-50 text-[#b00020]")}>
+      <section className="surface overflow-hidden">
+        <div className={cx("flex items-center gap-2 px-5 py-3 text-sm font-semibold", pass ? "bg-ok-50 text-[#137333]" : "bg-ko-50 text-[#b00020]")}>
           {pass ? <CheckCircle2 className="size-5" /> : <XCircle className="size-5" />}
           {exam
             ? pass
@@ -96,8 +97,10 @@ export function Results({
             {weak.map(([slug, n]) => {
               const c = getChapter(slug);
               return c ? (
-                <Link key={slug} href={`/cours/${slug}/`} className="flex items-center gap-3 rounded-[16px] border-2 border-line p-3 hover:shadow-md">
-                  <ModuleIcon id={c.module} size="md" />
+                <Link key={slug} href={`/cours/${slug}/`} className="surface surface-link flex items-center gap-3 p-3">
+                  <span className="relative block h-14 w-20 shrink-0 overflow-hidden rounded-[12px]">
+                    <Illustration name={AXIS_ILLUS[c.module]} />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-ink">{nameOf(c, lang)}</span>
                     <span className="text-sm text-muted">{errN(n)}</span>
@@ -112,7 +115,7 @@ export function Results({
       {wrong.length > 0 && (
         <section>
           <h2 className="t-h4 mb-3">{t("Correction de tes erreurs", "تصحيح أخطائك")}</h2>
-          <div className="divide-y divide-line rounded-[16px] border-2 border-line">
+          <div className="surface divide-y divide-line overflow-hidden">
             {wrong.map((r, i) => (
               <div key={r.q.id + i}>
                 <button
@@ -120,11 +123,7 @@ export function Results({
                   className="flex w-full items-center gap-3 p-3 text-start hover:bg-panel"
                   onClick={() => setOpen(open === r.q.id ? null : r.q.id)}
                 >
-                  {r.q.img ? (
-                    <img src={r.q.img} alt="" className="h-14 w-20 shrink-0 rounded-[12px] border-2 border-line bg-white object-cover" />
-                  ) : (
-                    <span className="grid h-14 w-20 shrink-0 place-items-center rounded-[12px] bg-panel text-sm text-muted">Q{i + 1}</span>
-                  )}
+                  <QuestionThumb q={r.q} />
                   <span className="min-w-0 flex-1 text-sm text-ink">
                     <span className="line-clamp-2">{qText(r.q, lang).prompt ?? t("Question", "سؤال")}</span>
                     {r.timedOut && (

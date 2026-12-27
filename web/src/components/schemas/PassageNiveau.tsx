@@ -135,7 +135,7 @@ export default function PassageNiveau() {
               ["Sans barrières : ne t'engage qu'après t'être assuré qu'aucun train n'arrive.", "بدون حواجز: لا تدخل إلا بعد التأكد من غياب القطار."],
               ["Bloqué sur les rails à l'approche d'un train : quitte immédiatement la voie.", "إذا علقت فوق السكة واقترب قطار: اخرج منها فورا."],
             ].map(([fr, ar]) => (
-              <li key={fr} className="rounded-[14px] border-2 border-line bg-white p-3">
+              <li key={fr} className="rounded-[12px] border-2 border-line bg-white p-3">
                 {lang === "ar" ? ar : fr}
               </li>
             ))}
