@@ -4,6 +4,7 @@ import { stripEmoji } from "@/lib/courses";
 import { enrich, illustrationFor } from "@/lib/illustrate";
 import { T, type Lang } from "@/lib/i18n";
 import { escapeHtml, withPictos } from "@/lib/pictos";
+import tablesAr from "@/data/tables_ar.json";
 import tablesFr from "@/data/tables_fr.json";
 import mediaRatio from "@/data/media_ratio.json";
 import { FigureBody, FigureGrid, Frame, figureCard, shapeOf } from "@/components/ui/Figure";
@@ -25,7 +26,9 @@ interface FicheTableData {
   title?: string;
 }
 
-/** Tableau traduit : une carte par ligne, lisible sur téléphone sans défilement horizontal. */
+const TABLES: Record<Lang, Record<string, FicheTableData>> = { fr: tablesFr, ar: tablesAr };
+
+/** Tableau publié en image, recopié en texte : une carte par ligne, lisible sur téléphone sans défilement horizontal. */
 function FicheTable({ n, table, lang }: { n: MdNode; table: FicheTableData; lang: Lang }) {
   return (
     <li className="min-w-0">
@@ -38,7 +41,7 @@ function FicheTable({ n, table, lang }: { n: MdNode; table: FicheTableData; lang
               <dl className="mt-2 grid grid-cols-2 gap-1.5">
                 {row.slice(1).map((v, j) => (
                   <div key={j} className={`rounded-[12px] bg-[var(--c-grey-100)] px-2.5 py-1.5 ${v.length > 24 ? "col-span-2" : ""}`}>
-                    <dt className="text-[12px] font-[600] text-muted">{table.cols[j + 1]}</dt>
+                    <dt className="text-[12px] font-[600] text-muted rtl:leading-snug">{table.cols[j + 1]}</dt>
                     <dd className="text-[14px] font-[700] leading-snug text-ink">{v}</dd>
                   </div>
                 ))}
@@ -58,7 +61,7 @@ function FicheTable({ n, table, lang }: { n: MdNode; table: FicheTableData; lang
 
 /** Une ligne de texte : puce colorée, texte aéré, sous-points en retrait (avec leur panneau). */
 function Row({ n, tone, lang }: { n: MdNode; tone: string; lang: Lang }) {
-  const table = n.table ? (tablesFr as Record<string, FicheTableData>)[n.table] : undefined;
+  const table = n.table ? TABLES[lang][n.table] : undefined;
   if (table) return <FicheTable n={n} table={table} lang={lang} />;
   if (n.important) {
     return (

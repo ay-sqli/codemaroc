@@ -11,7 +11,7 @@ export interface MdNode {
   imgClass?: string;
   /** Ligne « très importante » : affichée en encadré. */
   important?: boolean;
-  /** Tableau traduit (fiches françaises) : clé dans data/tables_fr.json. */
+  /** Tableau publié en image : clé dans data/tables_fr.json et data/tables_ar.json. */
   table?: string;
   /** Étape numérotée (1️⃣, 2️⃣… en tête de ligne) : pastille avec le chiffre à la place de la puce. */
   step?: number;

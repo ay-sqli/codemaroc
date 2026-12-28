@@ -86,10 +86,18 @@ def load_important_images():
         return set(json.load(fh))
 
 
-def load_tables_fr():
-    '''Tableaux publiés en image (texte arabe) : leur version française, recopiée ligne par ligne.'''
-    with open(os.path.join(BASE, 'content', 'i18n', 'tables_fr.json'), encoding='utf-8') as fh:
+def load_tables(lang):
+    '''Tableaux publiés en image (texte arabe), recopiés ligne par ligne : lang = 'ar' ou 'fr'.'''
+    with open(os.path.join(BASE, 'content', 'i18n', f'tables_{lang}.json'), encoding='utf-8') as fh:
         return json.load(fh)
+
+
+def check_tables(ar, fr):
+    '''Les deux versions décrivent les mêmes images : mêmes clés, mêmes lignes, mêmes colonnes.'''
+    shape = lambda t: (len(t['cols']), [len(r) for r in t['rows']], len(t.get('note', '').split('\n')))
+    diff = sorted(k for k in set(ar) | set(fr) if k not in ar or k not in fr or shape(ar[k]) != shape(fr[k]))
+    if diff:
+        raise SystemExit(f'❌ tables_ar.json et tables_fr.json ne correspondent pas : {diff}')
 
 
 def mark_tables(md, tables):
@@ -568,7 +576,7 @@ def export_web(modules_out, bank, per_chapter, global_index):
         os.makedirs(d, exist_ok=True)
 
     courses, cards, courses_fr = [], [], {}
-    tables_cover = {safe_name(k) for k in load_tables_fr()}
+    tables_cover = {safe_name(k) for k in load_tables('fr')}
     for mod in modules_out:
         chapters = []
         for ch in mod['chapters']:
@@ -639,7 +647,8 @@ def export_web(modules_out, bank, per_chapter, global_index):
     dump(os.path.join(src_data, 'courses.json'), courses)
     # À part : seule la page d'un cours (côté serveur) en a besoin, le reste de l'app reste léger.
     dump(os.path.join(src_data, 'courses_fr.json'), courses_fr)
-    dump(os.path.join(src_data, 'tables_fr.json'), load_tables_fr())
+    for lang in ('fr', 'ar'):
+        dump(os.path.join(src_data, f'tables_{lang}.json'), load_tables(lang))
     # Proportions (largeur / hauteur) des images des fiches : elles donnent la forme du cadre d'une galerie.
     dump(os.path.join(src_data, 'media_ratio.json'), media.ratios(re.findall(r'<img src="([^"]+)"', ' '.join(
         [c.get('md', '') for m in courses for c in m['chapters']] + list(courses_fr.values())))))
@@ -683,7 +692,8 @@ def main():
     missing, modules_out, total_cards, done = [], [], 0, 0
     cards_fr = load_cards_fr()
     important = load_important_images()
-    tables_fr = load_tables_fr()
+    tables_fr, tables_ar = load_tables('fr'), load_tables('ar')
+    check_tables(tables_ar, tables_fr)
     for mod in MODULES:
         chapters_out = []
         for slug, pid, emoji, ar, fr, color in mod['chapters']:
@@ -711,7 +721,7 @@ def main():
                     write_anki(cards, slug, anki_dir)
                 entry.update({
                     'ready': True,
-                    'md': render_md(md, slug, BASE, per_chapter, global_index, []),
+                    'md': render_md(mark_tables(md, tables_ar), slug, BASE, per_chapter, global_index, []),
                     'md_fr': render_md(mark_tables(md_fr, tables_fr), slug, BASE, per_chapter, global_index, []),
                     'cards': cards,
                     'mindmap': f'outputs/mindmaps/{slug}.html',
