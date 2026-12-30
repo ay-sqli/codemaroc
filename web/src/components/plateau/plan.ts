@@ -25,6 +25,8 @@ export interface Plan {
   pole: { x: number; y: number };
   garage: Box;
   park?: Box;
+  /** Ligne jaune peinte au sol dans la place de créneau, devant le trottoir : la voiture s'aligne dessus. */
+  align?: Pt[];
   lineX: number;
   /** La voiture ne sort pas de ce rectangle. */
   bounds: Box;
@@ -108,7 +110,7 @@ function examen(): Plan {
     { id: "depart", title: ["Départ", "الانطلاق"], text: ["Avance, la barre à ta droite, et rejoins la ligne blanche. Arrête-toi bien droit, la flèche jaune du pare-brise sur la ligne.", "تقدم والعمود على يمينك والتحق بالخط الأبيض. توقف مستقيما والسهم الأصفر للزجاج الأمامي فوق الخط."], legs: [{ to: pose(-8.3, -6.6, 78), R: 7 }, { to: pose(lineX, 4, 90), R: 4.4 }] },
     { id: "arriere", title: ["Marche arrière", "الرجوع إلى الخلف"], text: ["Recule de 20 m tout droit, sans t'arrêter. Garde la flèche jaune sur la ligne blanche.", "ارجع إلى الخلف 20 مترا في خط مستقيم دون توقف. أبق السهم الأصفر فوق الخط الأبيض."], legs: [{ s: -24 }] },
     { id: "barre", title: ["Tour de la barre", "الالتفاف حول العمود"], text: ["Avance en passant à gauche de la barre, puis tourne à droite dans la rue.", "تقدم مارا على يسار العمود، ثم انعطف يمينا إلى الزنقة."], legs: [{ to: pose(-7.6, -6.5, 90), R: 7 }, { to: pose(2, passY, 0), R: 5.5 }, { to: pose(passX, passY, 0), R: 5.5 }] },
-    { id: "creneau", title: ["Créneau", "التوقف بين الأعمدة"], text: ["Dépasse la place, puis recule entre les quatre barres. Finis roues droites.", "تجاوز المكان ثم ارجع بين الأعمدة الأربعة. أنه المناورة والعجلات مستقيمة."], legs: [{ k: -1 / Rp, s: -Rp * phi }, { k: 1 / Rp, s: -Rp * phi }] },
+    { id: "creneau", title: ["Créneau", "التوقف بين الأعمدة"], text: ["Dépasse la place et recule, volant à fond à droite. Puis tout à gauche pour t'aligner sur la ligne jaune, devant le trottoir.", "تجاوز المكان وارجع والمقود إلى أقصى اليمين، ثم إلى أقصى اليسار لتستقيم مع الخط الأصفر أمام الرصيف."], legs: [{ k: -1 / Rp, s: -Rp * phi }, { k: 1 / Rp, s: -Rp * phi }] },
     { id: "demitour", title: ["Demi-tour", "نصف دورة"], text: ["Sors en braquant à gauche, recule un peu vers le trottoir, puis repars à gauche.", "اخرج مع الدوران يسارا، ارجع قليلا نحو الرصيف، ثم انطلق يسارا."], legs: [{ k: 1 / 3.7, s: 3.7 * 66 * RAD }, { k: -1 / 3.8, s: -3.8 * 26 * RAD }, { to: pose(2, 6, 180), R: 3.8 }] },
     { id: "tour", title: ["Tour du garage", "الالتفاف حول المرآب"], text: ["Contourne le garage et reviens par le haut. Arrête-toi quand le trait rouge est au niveau de tes épaules.", "التف حول المرآب وعد من الأعلى. توقف عندما يكون الخط الأحمر بمحاذاة كتفيك."], legs: [{ to: pose(-12, 6, 180), R: 6 }, { to: pose(-18.6, 12, 90), R: 5.5 }, { to: pose(-2.4, 18, -82), R: 6 }, { to: { ...at, y: at.y + 0.4 }, R: 5 }, { to: at, R: 6 }] },
     { id: "garage", title: ["Entrée au garage", "الدخول إلى المرآب"], text: ["Volant à fond à droite, puis avance doucement entre les barres.", "أدر المقود إلى أقصى اليمين، ثم تقدم ببطء بين الأعمدة."], legs: [{ k: -1 / TURN, s: (TURN * Math.PI) / 2 }, { to: pose(g.mouth - 0.35 - REAR, g.y, 180), R: 6 }] },
@@ -117,7 +119,7 @@ function examen(): Plan {
   ]);
   const by = (id: string) => thin(steps.find((s) => s.id === id)!.path);
   return {
-    id: "examen", lineX, pole, garage: { x0: g.mouth - g.depth, x1: g.mouth, y0: y1, y1: y2 }, park: { x0: k.x, x1: k.x + k.length, y0: 0, y1: k.width },
+    id: "examen", lineX, pole, garage: { x0: g.mouth - g.depth, x1: g.mouth, y0: y1, y1: y2 }, park: { x0: k.x, x1: k.x + k.length, y0: 0, y1: k.width }, align: [[k.x, 0.2], [k.x + k.length, 0.2]],
     mark: { y: mark, color: "#d3121f", name: ["trait rouge", "الخط الأحمر"] },
     bounds: { x0: -24, x1: 19, y0: -26, y1: 26 },
     bars: [

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent, type React
 import { useLang } from "@/lib/i18n";
 import { CarAudio } from "./audio";
 import { Car, type Blinker, type CarEvent, type Gear } from "./car";
-import { Coach, type Focus, type Tip } from "./coach";
+import { Coach, type Focus, type Measure, type Tip } from "./coach";
 import { GearGate, HandWheel, Hands, Pedal, RoundButton, useTap } from "./controls";
 import { getPlan, type PlanId, type T2 } from "./plan";
 import { Exam, FAULTS, type Fault, type Mode } from "./rules";
@@ -56,7 +56,7 @@ interface Hud {
   misses: number;
   tip: Tip;
   steer: T2 | null;
-  measure: { text: T2; hit: boolean } | null;
+  measure: Measure | null;
   fault: Fault | null;
   over: "passed" | "failed" | null;
   turns: number;
@@ -432,7 +432,7 @@ function Drive({ run, sound, onMenu, onAgain }: { run: Run; sound: boolean; onMe
         {guide && <RoundButton size={40} label={t("Changer de vue", "تغيير المنظر")} active={cam !== "driver"} onClick={() => setCam((c) => VIEWS[(VIEWS.indexOf(c) + 1) % VIEWS.length])}><Icon d={EYE} /></RoundButton>}
         <RoundButton size={40} label={t("Regarder à gauche", "انظر يسارا")} active={look === "left" && !hud?.look} onClick={() => see("left")}><Icon d={ARROW} flip /></RoundButton>
         <RoundButton size={40} label={t("Regarder derrière", "انظر إلى الخلف")} active={look === "back" && !hud?.look} onClick={() => see("back")}><Icon d={BACK} /></RoundButton>
-        <RoundButton size={40} label={t("Petite vitre arrière droite", "النافذة الخلفية اليمنى الصغيرة")} glow={guide && step.id === "creneau" && !!hud?.measure && look !== "quarter"} active={look === "quarter" && !hud?.look} onClick={() => see("quarter")}><Icon d={GLASS} /></RoundButton>
+        <RoundButton size={40} label={t("Petite vitre arrière droite", "النافذة الخلفية اليمنى الصغيرة")} glow={guide && !!hud?.measure?.glass && look !== "quarter"} active={look === "quarter" && !hud?.look} onClick={() => see("quarter")}><Icon d={GLASS} /></RoundButton>
         <RoundButton size={40} label={t("Regarder à droite", "انظر يمينا")} active={look === "right" && !hud?.look} onClick={() => see("right")}><Icon d={ARROW} /></RoundButton>
       </div>
 

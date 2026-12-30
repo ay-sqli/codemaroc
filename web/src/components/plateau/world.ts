@@ -134,6 +134,12 @@ export class World {
       group.add(m);
     }
 
+    if (plan.align) {
+      const m = new THREE.Mesh(ribbon(plan.align, 0.13, 0.005), new THREE.MeshLambertMaterial({ color: "#f6c90e", polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+      m.receiveShadow = true;
+      group.add(m);
+    }
+
     /* trottoirs */
     const pave = lam("#ffffff", paving()), stones = new THREE.MeshLambertMaterial({ vertexColors: true }), views = grounds(plan), rough = wastes(plan);
     const top = (g: THREE.BufferGeometry, m: THREE.Material, h: number) => {

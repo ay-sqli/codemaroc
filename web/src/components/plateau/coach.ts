@@ -16,6 +16,8 @@ export const SIDE_GLASS = { small: [-0.41, -0.12], middle: [0.28, 0.6], z: 0.74,
 const m1 = (v: number) => Math.abs(v).toFixed(1);
 const fr = (v: number) => m1(v).replace(".", ",");
 
+export interface Measure { text: T2; hit: boolean; glass?: boolean }
+
 export class Coach {
   private i = 0;
   private step = -1;
@@ -71,8 +73,20 @@ export class Coach {
     return Z < 1.1 || X > ex ? null : ex + ((X - ex) * (SIDE_GLASS.z - ez)) / (Z - ez);
   }
 
+  /** Créneau, voiture engagée dans la place : attendre, contre-braquer, ou déjà aligné sur la ligne jaune. */
+  private swing(car: Car, exam: Exam): "wait" | "now" | "aligned" | null {
+    const p = exam.step.path, end = p[p.length - 1];
+    if (exam.step.id !== "creneau" || car.y > p[0].y - 0.05) return null;
+    if (exam.parked(car)) return "aligned";
+    if (Math.sin(car.a) < 0.14) return null;
+    // Reste-t-il juste la place de se redresser, volant à fond à gauche ? C'est le moment.
+    return car.y - end.y - (1 - Math.cos(car.a)) / Math.abs(end.k) > 0.1 ? "wait" : "now";
+  }
+
   /** Volant conseillé à cet endroit du trajet. */
   steer(car: Car, exam: Exam): T2 {
+    const swing = this.swing(car, exam);
+    if (swing) return swing === "wait" ? ["à fond à droite", "إلى أقصى اليمين"] : swing === "now" ? ["à fond à gauche", "إلى أقصى اليسار"] : ["droit", "مستقيم"];
     const seen = this.sight(car, exam);
     if (seen !== null && seen < SIDE_GLASS.middle[0]) return ["droit", "مستقيم"];
     const k = this.follow(car, exam).k, a = Math.abs(k);
@@ -81,8 +95,8 @@ export class Coach {
     return k > 0 ? ["un peu à gauche", "قليلا إلى اليسار"] : ["un peu à droite", "قليلا إلى اليمين"];
   }
 
-  /** Distance utile à l'étape en cours. */
-  measure(car: Car, exam: Exam): { text: T2; hit: boolean } | null {
+  /** Distance utile à l'étape en cours. `glass` : à regarder par la petite vitre arrière droite. */
+  measure(car: Car, exam: Exam): Measure | null {
     const id = exam.step.id, p = exam.step.path;
     if (id === "arriere") {
       const total = Math.abs(p[p.length - 1].y - p[0].y), done = Math.min(total, Math.max(0, p[0].y - car.y));
@@ -97,11 +111,17 @@ export class Coach {
     const seen = this.sight(car, exam);
     if (seen !== null) {
       const { small, middle } = SIDE_GLASS;
-      if (seen < small[0]) return { text: ["Recule droit : guette la barre dans la petite vitre", "ارجع مستقيما: راقب العمود في النافذة الصغيرة"], hit: false };
-      if (seen <= small[1]) return { text: ["Barre dans la petite vitre : doucement, prépare-toi", "العمود في النافذة الصغيرة: ببطء، استعد"], hit: false };
-      if (seen < middle[0]) return { text: ["Barre dans la vitre de la porte : encore un peu", "العمود في نافذة الباب: قليلا بعد"], hit: false };
-      if (seen <= middle[1]) return { text: ["Barre au milieu de la vitre : braque à fond à droite", "العمود وسط النافذة: المقود إلى أقصى اليمين"], hit: true };
-      return { text: ["Barre trop en avant : avance un peu", "العمود متقدم كثيرا: تقدم قليلا"], hit: false };
+      if (seen < small[0]) return { text: ["Recule droit : guette la barre dans la petite vitre", "ارجع مستقيما: راقب العمود في النافذة الصغيرة"], hit: false, glass: true };
+      if (seen <= small[1]) return { text: ["Barre dans la petite vitre : doucement, prépare-toi", "العمود في النافذة الصغيرة: ببطء، استعد"], hit: false, glass: true };
+      if (seen < middle[0]) return { text: ["Barre dans la vitre de la porte : encore un peu", "العمود في نافذة الباب: قليلا بعد"], hit: false, glass: true };
+      if (seen <= middle[1]) return { text: ["Barre au milieu de la vitre : braque à fond à droite", "العمود وسط النافذة: المقود إلى أقصى اليمين"], hit: true, glass: true };
+      return { text: ["Barre trop en avant : avance un peu", "العمود متقدم كثيرا: تقدم قليلا"], hit: false, glass: true };
+    }
+    const swing = this.swing(car, exam);
+    if (swing) {
+      if (swing === "aligned") return { text: ["Aligné sur la ligne jaune : roues droites, arrête-toi", "أنت مستقيم مع الخط الأصفر: عجلات مستقيمة ثم توقف"], hit: true };
+      if (swing === "wait") return { text: ["Garde tout à droite et regarde le rétro droit", "أبق المقود يمينا وراقب المرآة اليمنى"], hit: false };
+      return { text: ["Maintenant tout à gauche : aligne-toi sur la ligne jaune", "الآن إلى أقصى اليسار: استقم مع الخط الأصفر"], hit: true };
     }
     if (id === "poteau") {
       const d = exam.plan.pole.y - car.y;

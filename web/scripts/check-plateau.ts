@@ -213,6 +213,13 @@ function pilot(id: PlanId) {
   ok("créneau : au moment de braquer, la barre est au milieu de la vitre arrière", now.s > middle[0] && now.s < middle[1] && now.hit && now.steer === "à fond à droite", `x = ${now.s.toFixed(2)} m, « ${now.text} »`);
   ok("créneau : 1,2 m plus tôt, elle est dans la petite vitre, volant droit", soon.s > small[0] && soon.s < small[1] && !soon.hit && soon.steer === "droit", `x = ${soon.s.toFixed(2)} m, « ${soon.text} »`);
   ok("créneau : encore plus loin, elle n'y est pas encore", far.s < small[0] && far.steer === "droit", `x = ${far.s.toFixed(2)} m`);
+  const path = plan.steps[n].path, turn = path.findIndex((s) => Math.sign(s.k) !== Math.sign(p0.k)), on = (i: number) => {
+    const c = new Car(path[i]), e = new Exam(plan, "guide", c, n);
+    const h = new Coach();
+    return `${h.measure(c, e)?.text[0]} / ${h.steer(c, e)[0]}`;
+  };
+  ok("créneau : contre-braquage annoncé au bon moment, pas avant", /^Maintenant tout à gauche.* à fond à gauche$/.test(on(turn)) && /^Garde tout à droite.* à fond à droite$/.test(on(Math.round(turn * 0.8))), `« ${on(turn)} »`);
+  ok("créneau : à la fin, la voiture est alignée sur la ligne jaune", /^Aligné sur la ligne jaune.* droit$/.test(on(path.length - 1)));
   const c = new Car({ x: p0.x - 1, y: p0.y - 0.6, a: 0.4 });
   ok("créneau : une fois la voiture tournée, le conseil s'efface", new Coach().sight(c, new Exam(plan, "guide", c, n)) === null);
 }
