@@ -93,6 +93,8 @@ export class Car {
   events: CarEvent[] = [];
   private integral = 0;
   private blinkArmed = false;
+  /** Secondes depuis le dernier appui sur le frein. */
+  private offBrake = Infinity;
 
   constructor(pose?: Pose) {
     if (pose) this.place(pose);
@@ -107,7 +109,7 @@ export class Car {
 
   /** Pose la voiture à l'arrêt, frein serré. `keep` garde le moteur dans son état. */
   place(p: Pose, keep = false) {
-    Object.assign(this, { x: p.x, y: p.y, a: p.a, v: 0, acc: 0, wheel: 0, gear: 0, epb: true, shake: 0, blinker: "off" });
+    Object.assign(this, { x: p.x, y: p.y, a: p.a, v: 0, acc: 0, wheel: 0, gear: 0, epb: true, shake: 0, blinker: "off", offBrake: Infinity });
     if (!keep) Object.assign(this, { running: false, w: 0, stalled: false, cranking: 0 });
   }
 
@@ -147,10 +149,10 @@ export class Car {
     this.events.push("gear");
     return true;
   }
-  /** Frein de stationnement électrique : tirer serre, pousser desserre (pied sur le frein). */
+  /** Frein de stationnement électrique : tirer serre, pousser desserre (pied sur le frein, ou à peine levé : on peut jouer à un doigt). */
   toggleEpb() {
     if (this.epb) {
-      if (this.brake < 0.12) return void this.events.push("needBrake");
+      if (this.offBrake > 1.5) return void this.events.push("needBrake");
       this.epb = false;
       this.events.push("epbOff");
     } else {
@@ -180,6 +182,7 @@ export class Car {
     this.clutch = this.follow(this.clutch, input.clutch, 7, 7, h);
     this.brake = this.follow(this.brake, input.brake, 6, 8, h);
     this.gas = this.follow(this.gas, input.gas, 5, 8, h);
+    this.offBrake = this.brake >= 0.12 ? 0 : this.offBrake + h;
 
     // Redémarrage après calage : relâcher l'embrayage, puis le renfoncer à fond.
     if (this.stalled) {

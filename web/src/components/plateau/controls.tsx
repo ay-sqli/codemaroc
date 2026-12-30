@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { BITE, type Car, type Gear } from "./car";
 import { GATE } from "./cabin";
 
@@ -235,16 +235,39 @@ export function GearGate({ car, hands, label, glow, paint, onShift }: { car: Ref
 }
 
 /** Bouton rond du poste de conduite. */
+/**
+ * Appui sur un bouton, même quand un autre doigt est déjà posé (frein tenu, main au volant) : dans ce cas le
+ * téléphone n'envoie pas de « click ». On agit au lever du doigt ; le clic qui suit parfois est ignoré, et celui du
+ * clavier ou d'un lecteur d'écran, qui vient seul, compte.
+ */
+export function useTap(act: () => void) {
+  const id = useRef<number | null>(null), at = useRef(-1e9);
+  return {
+    onPointerDown: (e: PointerEvent) => { if (e.button === 0) id.current = e.pointerId; },
+    onPointerCancel: () => { id.current = null; },
+    onPointerUp: (e: PointerEvent) => {
+      if (id.current !== e.pointerId) return;
+      id.current = null;
+      const b = e.currentTarget.getBoundingClientRect(), far = 16;
+      if (e.clientX < b.left - far || e.clientX > b.right + far || e.clientY < b.top - far || e.clientY > b.bottom + far) return;
+      at.current = e.timeStamp;
+      act();
+    },
+    onClick: (e: MouseEvent) => { if (e.timeStamp - at.current > 700) act(); },
+  };
+}
+
 export function RoundButton({ label, children, onClick, active, glow, size = 46, tone = "bg-black/50" }: { label: string; children: ReactNode; onClick: () => void; active?: boolean; glow?: boolean; size?: number; tone?: string }) {
+  const tap = useTap(onClick);
   return (
     <button
       type="button"
       aria-label={label}
       title={label}
       aria-pressed={active}
-      onClick={onClick}
+      {...tap}
       onContextMenu={(e) => e.preventDefault()}
-      className={`grid shrink-0 touch-manipulation select-none place-items-center rounded-full border text-white ${glow ? "plateau-glow border-[#ffd24a]" : "border-white/30"} ${active ? "bg-white/90 !text-[#17191c]" : tone}`}
+      className={`grid shrink-0 touch-none select-none place-items-center rounded-full border text-white ${glow ? "plateau-glow border-[#ffd24a]" : "border-white/30"} ${active ? "bg-white/90 !text-[#17191c]" : tone}`}
       style={{ width: size, height: size }}
     >
       {children}

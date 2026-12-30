@@ -55,7 +55,7 @@ export class Coach {
         ? { text: ["Marche arrière : prends la bague sous le pommeau, à gauche puis en avant.", "الرجوع إلى الخلف: ارفع الحلقة تحت المقبض، ثم يسارا وإلى الأمام."], focus: "gear" }
         : { text: ["Passe la première : à gauche puis en avant.", "ضع السرعة الأولى: يسارا ثم إلى الأمام."], focus: "gear" };
     }
-    if (car.epb) return { text: ["Pied sur le frein, puis desserre le frein de stationnement (P).", "اضغط على الفرامل ثم حرر فرامل الوقوف (P)."], focus: car.brake > 0.12 ? "epb" : "brake" };
+    if (car.epb) return { text: ["Frein à main serré : garde le frein enfoncé et touche P avec l'autre main.", "فرامل الوقوف مشدودة: أبق الفرامل مضغوطة والمس P باليد الأخرى."], focus: car.brake > 0.12 ? "epb" : "brake" };
     if (car.clutch > 0.7) return { text: ["Relâche l'embrayage tout doucement jusqu'à la zone de patinage : la voiture avance seule.", "حرر القابض ببطء حتى منطقة الانزلاق: ستتحرك السيارة وحدها."], focus: "clutch" };
     return { text: exam.step.text };
   }

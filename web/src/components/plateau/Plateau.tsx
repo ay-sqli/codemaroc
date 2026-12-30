@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { CarAudio } from "./audio";
 import { Car, type Blinker, type CarEvent, type Gear } from "./car";
 import { Coach, type Focus, type Tip } from "./coach";
-import { GearGate, HandWheel, Hands, Pedal, RoundButton } from "./controls";
+import { GearGate, HandWheel, Hands, Pedal, RoundButton, useTap } from "./controls";
 import { getPlan, type PlanId, type T2 } from "./plan";
 import { Exam, FAULTS, type Fault, type Mode } from "./rules";
 import { View, type Camera, type Look } from "./view";
@@ -28,7 +28,7 @@ const REFUSED: Partial<Record<CarEvent, T2>> = {
   needClutch: ["Embrayage à fond d'abord.", "اضغط القابض إلى الآخر أولا."],
   needNeutral: ["Mets le levier au point mort pour démarrer.", "ضع المبدل في الوضع المحايد للتشغيل."],
   needStop: ["Arrête la voiture d'abord.", "أوقف السيارة أولا."],
-  needBrake: ["Pied sur le frein pour desserrer.", "اضغط على الفرامل لتحرير فرامل الوقوف."],
+  needBrake: ["Le frein d'abord, puis P.", "الفرامل أولا، ثم P."],
   needRing: ["Soulève la bague sous le pommeau.", "ارفع الحلقة تحت المقبض."],
 };
 const WHY: Record<Fault, T2> = {
@@ -231,6 +231,7 @@ function Drive({ run, sound, onMenu, onAgain }: { run: Run; sound: boolean; onMe
         else if (e === "crunch") snd.crunch();
         else if (e === "gear") snd.gear();
         else if (e === "epbOff" || e === "epbOn") snd.gear();
+        if (e === "epbOff") say(["Frein à main desserré", "تم تحرير فرامل الوقوف"]);
         const why = REFUSED[e];
         if (why) say(why);
       }
@@ -368,6 +369,7 @@ function Drive({ run, sound, onMenu, onAgain }: { run: Run; sound: boolean; onMe
     setLook(n);
     game.current?.view.look(n);
   };
+  const tilt = useTap(() => setPrefs((p) => ({ ...p, low: !p.low })));
   const retry = () => {
     const g = game.current;
     if (!g) return;
@@ -406,7 +408,7 @@ function Drive({ run, sound, onMenu, onAgain }: { run: Run; sound: boolean; onMe
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 px-[max(8px,env(safe-area-inset-left))] pt-2">
         <div className="pointer-events-auto flex gap-2">
           <RoundButton size={40} label={t("Pause", "توقف مؤقت")} onClick={() => setPaused(true)}><Icon d={PAUSE} /></RoundButton>
-          {prefs.mirrors && cam === "driver" && <button ref={mirrorL} type="button" aria-label={t("Rétroviseur gauche : baisser ou relever", "المرآة اليسرى: خفض أو رفع")} onClick={() => setPrefs((p) => ({ ...p, low: !p.low }))} className="plateau-mirror rounded-[10px] border-2 border-black/70" />}
+          {prefs.mirrors && cam === "driver" && <button ref={mirrorL} type="button" aria-label={t("Rétroviseur gauche : baisser ou relever", "المرآة اليسرى: خفض أو رفع")} {...tilt} className="plateau-mirror touch-none rounded-[10px] border-2 border-black/70" />}
         </div>
         <div dir={dir} className="min-w-0 max-w-[430px] flex-1 rounded-[12px] bg-black/60 px-3 py-1.5 text-center" aria-live="polite">
           <p className="truncate text-[13px] font-bold text-white/80">
@@ -416,7 +418,7 @@ function Drive({ run, sound, onMenu, onAgain }: { run: Run; sound: boolean; onMe
           <p className="text-[14px] font-bold leading-snug">{L(hud?.tip.text ?? step.text)}</p>
           {hud?.measure && <p className={`mt-0.5 text-[15px] font-extrabold ${hud.measure.hit ? "text-[#5ff0c4]" : "text-[#ffd24a]"}`}>{L(hud.measure.text)}</p>}
         </div>
-        {prefs.mirrors && cam === "driver" ? <button ref={mirrorR} type="button" aria-label={t("Rétroviseur droit : baisser ou relever", "المرآة اليمنى: خفض أو رفع")} onClick={() => setPrefs((p) => ({ ...p, low: !p.low }))} className="plateau-mirror pointer-events-auto rounded-[10px] border-2 border-black/70" /> : <span className="w-10" />}
+        {prefs.mirrors && cam === "driver" ? <button ref={mirrorR} type="button" aria-label={t("Rétroviseur droit : baisser ou relever", "المرآة اليمنى: خفض أو رفع")} {...tilt} className="plateau-mirror pointer-events-auto touch-none rounded-[10px] border-2 border-black/70" /> : <span className="w-10" />}
       </div>
 
       {/* regard */}
