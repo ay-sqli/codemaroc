@@ -7,7 +7,7 @@ import { HAZE, KERB_H } from "./place";
 import { World, dispose } from "./world";
 
 export type Look = "front" | "left" | "right" | "back" | "quarter";
-export type Camera = "driver" | "top" | "behind";
+export type Camera = "driver" | "map" | "behind" | "top";
 /** Regard au repos : un peu à droite du volant, pour voir la console et le côté du trottoir. */
 const BASE = { yaw: -0.17, pitch: -0.2 };
 /** « quarter » : par-dessus l'épaule droite, vers la vitre arrière et la petite vitre du montant (repère du créneau). */
@@ -46,6 +46,7 @@ export class View {
   private h = 1;
   private ratio: number;
   private slow = 0;
+  private area: Plan["bounds"];
 
   constructor(canvas: HTMLCanvasElement, plan: Plan) {
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }));
@@ -69,6 +70,7 @@ export class View {
     this.scene.environment = this.env.texture;
     this.scene.environmentIntensity = 0.75;
 
+    this.area = plan.bounds;
     this.world = new World(plan);
     this.cabin = new Cabin(r.extensions.has("EXT_color_buffer_float") || r.extensions.has("EXT_color_buffer_half_float"));
     this.body.add(this.cabin.group);
@@ -97,6 +99,11 @@ export class View {
     this.quads = { left: quad("left"), center: quad("center"), right: quad("right") };
   }
 
+  /** Étiquettes des places, absentes des rétroviseurs. */
+  label(plan: Plan, lang: 0 | 1) {
+    this.world.label(plan, lang);
+    this.world.tags.traverse((o) => o.layers.set(LAYER_FRONT));
+  }
   resize(w: number, h: number) {
     if (w < 2 || h < 2) return;
     this.w = w;
@@ -178,12 +185,19 @@ export class View {
       this.out.up.set(Math.cos(car.a), 0, -Math.sin(car.a));
       this.out.position.set(car.x + Math.cos(car.a) * 1.4, 15, -(car.y + Math.sin(car.a) * 1.4));
       this.out.lookAt(this.out.position.x, 0, this.out.position.z);
+    } else if (this.camera === "map") {
+      // Tout le terrain, dans le sens du dessin du candidat : le trottoir en bas, la rue du créneau puis le garage vers la droite.
+      const { x0, x1, y0, y1 } = this.area, tan = Math.tan((this.out.fov * Math.PI) / 360), span = Math.max((x1 - x0) / 0.78, (y1 - y0) / this.out.aspect, 46), x = x0 + span * 0.38;
+      this.out.up.set(-1, 0, 0);
+      this.out.position.set(x, span / 2 / tan, -(y0 + y1) / 2);
+      this.out.lookAt(x, 0, -(y0 + y1) / 2);
     } else if (this.camera === "behind") {
       this.out.up.set(0, 1, 0);
       this.out.position.set(car.x - Math.cos(car.a) * 5.2, 3.5, -(car.y - Math.sin(car.a) * 5.2));
       this.out.lookAt(car.x + Math.cos(car.a) * 2.5, 0.6, -(car.y + Math.sin(car.a) * 2.5));
     }
 
+    this.world.flat(this.camera === "map");
     const r = this.renderer, ids: MirrorId[] = ["right", "left", "center"];
     this.scene.updateMatrixWorld();
     // Un rétroviseur par image : chacun est rafraîchi une fois sur trois.

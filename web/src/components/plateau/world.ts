@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { canvasTexture, inside, rng } from "./draw";
 import { grounds, KERB_H, Place, sheet, wastes } from "./place";
-import type { Bar, Plan, Pt, Sample } from "./plan";
+import type { Bar, Plan, Pt, Sample, T2 } from "./plan";
 
 const BAR_H = 1.6;
 
@@ -94,6 +94,17 @@ function curbstones(poly: Pt[], show: (x: number, y: number) => "peint" | "gris"
   return g;
 }
 
+/** Étiquettes au-dessus des places, avec le numéro de l'étape. `on` : étapes où l'on s'en approche ; `c` : point d'attache sur la vue du plan, pour ne rien cacher. */
+function tagList(plan: Plan): { x: number; y: number; h: number; text: T2; on: string[]; c: Pt }[] {
+  const n = (id: string) => plan.steps.findIndex((s) => s.id === id) + 1, mid = (b: { x0: number; x1: number; y0: number; y1: number }) => ({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, h: 2.7 });
+  const say = (id: string, [fr, ar]: T2): T2 => [`${n(id)}. ${fr}`, `${n(id)}. ${ar}`];
+  return [
+    plan.id === "examen" ? { ...plan.pole, h: 2.1, text: say("barre", ["Barre", "العمود"]), on: ["barre"], c: [1.2, 0.5] } : { ...plan.pole, h: 2.1, text: say("poteau", ["Poteau", "العمود"]), on: ["avancer2", "poteau", "demitour"], c: [0.5, -0.95] },
+    ...(plan.park ? [{ ...mid(plan.park), text: say("creneau", ["Créneau", "التوقف"]), on: ["barre", "creneau"], c: [1.2, 0.5] as Pt }] : []),
+    { ...mid(plan.garage), text: say("garage", ["Garage", "المرآب"]), on: ["tour", "trait", "garage"], c: [0.5, plan.park ? -0.95 : -0.35] },
+  ];
+}
+
 interface Pole { bar: Bar; root: THREE.Group; angle: number; speed: number; down: boolean }
 
 export class World {
@@ -103,6 +114,9 @@ export class World {
   private guide = new THREE.Group();
   private chevrons: THREE.Texture;
   private target: THREE.LineLoop;
+  readonly tags = new THREE.Group();
+  /** Barres en gros points rouges, pour la vue du plan. */
+  readonly dots = new THREE.Group();
 
   constructor(plan: Plan) {
     const { group } = this;
@@ -204,7 +218,51 @@ export class World {
     this.target = new THREE.LineLoop(box, new THREE.LineBasicMaterial({ color: "#19d3a2" }));
     this.guide.visible = false;
     bake(group, new Set(this.poles.map((p) => p.root)));
-    group.add(this.guide);
+    this.tags.visible = false;
+    const dot = new THREE.CircleGeometry(0.42, 20).rotateX(-Math.PI / 2), ink = new THREE.MeshBasicMaterial({ color: "#d3121f", toneMapped: false });
+    for (const b of plan.bars) {
+      const m = new THREE.Mesh(dot, ink);
+      m.position.set(b.x, BAR_H + 0.05, -b.y);
+      this.dots.add(m);
+    }
+    this.dots.visible = false;
+    group.add(this.guide, this.tags, this.dots);
+  }
+
+  /** Pose les étiquettes « 4. Créneau », « 7. Garage »… : même taille à l'écran, de près comme de loin. */
+  label(plan: Plan, lang: 0 | 1) {
+    for (const { x, y, h, text, on, c: at } of tagList(plan)) {
+      const font = "800 44px system-ui, sans-serif", probe = document.createElement("canvas").getContext("2d")!;
+      probe.font = font;
+      const w = Math.ceil(probe.measureText(text[lang]).width) + 52, H = 76;
+      const map = canvasTexture(w, H, (c) => {
+        c.fillStyle = "#fff";
+        c.beginPath();
+        c.roundRect(2, 2, w - 4, H - 4, 22);
+        c.fill();
+        c.fillStyle = "#10151a";
+        c.font = font;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.direction = lang ? "rtl" : "ltr";
+        c.fillText(text[lang], w / 2, H / 2 + 3);
+      });
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+      s.position.set(x, h, -y);
+      s.scale.set((0.066 * w) / H, 0.066, 1);
+      s.userData = { on, at };
+      this.tags.add(s);
+    }
+    this.tags.visible = true;
+  }
+  /** Vue du plan : barres en points, étiquettes écartées pour ne rien cacher. */
+  flat(on: boolean) {
+    this.dots.visible = on;
+    for (const s of this.tags.children as THREE.Sprite[]) s.center.set(...((on ? s.userData.at : [0.5, -0.35]) as Pt));
+  }
+  /** Colore en vert les places de l'étape en cours. */
+  aimAt(step: string) {
+    for (const s of this.tags.children as THREE.Sprite[]) s.material.color.set((s.userData.on as string[]).includes(step) ? "#19d3a2" : "#ffffff");
   }
 
   /** Affiche le trajet conseillé d'une étape, ou le cache. */
@@ -221,7 +279,7 @@ export class World {
       const pts = path.slice(from, i).filter((_, k, all) => k % 4 === 0 || k === all.length - 1).map((p) => [p.x, p.y] as Pt);
       if (pts.length > 1) {
         const back = path[from].dir < 0;
-        const m = new THREE.Mesh(ribbon(pts, 0.3, back ? 0.012 : 0.009), new THREE.MeshBasicMaterial({ map: this.chevrons, color: back ? "#ffb21a" : "#19d3a2", transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+        const m = new THREE.Mesh(ribbon(pts, 0.3, back ? 0.012 : 0.009), new THREE.MeshBasicMaterial({ map: this.chevrons, color: back ? "#ffb21a" : "#19d3a2", transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
         this.guide.add(m);
       }
       from = i;

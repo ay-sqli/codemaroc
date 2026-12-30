@@ -11,6 +11,8 @@ import { Exam, FAULTS, type Fault, type Mode } from "./rules";
 import { View, type Camera, type Look } from "./view";
 import "./plateau.css";
 
+/** Vues du bouton œil : au volant, plan du terrain, derrière la voiture, au-dessus. */
+const VIEWS: Camera[] = ["driver", "map", "behind", "top"];
 /** Réglages gardés sur l'appareil. */
 interface Prefs { sticky: boolean; mirrors: boolean; low: boolean }
 const PREFS: Prefs = { sticky: true, mirrors: true, low: false };
@@ -208,7 +210,11 @@ function Drive({ run, sound, onMenu, onAgain }: { run: Run; sound: boolean; onMe
     const box = new ResizeObserver(() => { view.resize(el.clientWidth, el.clientHeight); place(); });
     box.observe(el);
     view.resize(el.clientWidth, el.clientHeight);
-    const guideOn = () => view.world.setGuide(run.mode === "guide" ? exam.step.path : null);
+    if (run.mode === "guide") view.label(plan, lang === "ar" ? 1 : 0);
+    const guideOn = () => {
+      view.world.setGuide(run.mode === "guide" ? exam.step.path : null);
+      view.world.aimAt(exam.step.id);
+    };
     guideOn();
     let raf = 0, last = 0, time = 0, hudAt = 0, ended = 0, stop = false;
     const frame = (now: number) => {
@@ -423,7 +429,7 @@ function Drive({ run, sound, onMenu, onAgain }: { run: Run; sound: boolean; onMe
 
       {/* regard */}
       <div className="absolute right-[max(8px,env(safe-area-inset-right))] flex gap-2" style={{ bottom: 146 }}>
-        {guide && <RoundButton size={40} label={t("Changer de vue", "تغيير المنظر")} active={cam !== "driver"} onClick={() => setCam((c) => (c === "driver" ? "behind" : c === "behind" ? "top" : "driver"))}><Icon d={EYE} /></RoundButton>}
+        {guide && <RoundButton size={40} label={t("Changer de vue", "تغيير المنظر")} active={cam !== "driver"} onClick={() => setCam((c) => VIEWS[(VIEWS.indexOf(c) + 1) % VIEWS.length])}><Icon d={EYE} /></RoundButton>}
         <RoundButton size={40} label={t("Regarder à gauche", "انظر يسارا")} active={look === "left" && !hud?.look} onClick={() => see("left")}><Icon d={ARROW} flip /></RoundButton>
         <RoundButton size={40} label={t("Regarder derrière", "انظر إلى الخلف")} active={look === "back" && !hud?.look} onClick={() => see("back")}><Icon d={BACK} /></RoundButton>
         <RoundButton size={40} label={t("Petite vitre arrière droite", "النافذة الخلفية اليمنى الصغيرة")} glow={guide && step.id === "creneau" && !!hud?.measure && look !== "quarter"} active={look === "quarter" && !hud?.look} onClick={() => see("quarter")}><Icon d={GLASS} /></RoundButton>
