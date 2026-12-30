@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { BookOpen, CircleHelp, ClipboardCheck, Ellipsis, Gauge, LayoutDashboard, Lightbulb, Map as MapIcon, NotebookPen, PanelLeftClose, PanelLeftOpen, Shapes, ShieldCheck, Target, CircleUserRound, CloudCheck, Download, Upload, Volume2, VolumeX, X } from "lucide-react";
+import { BookOpen, CarFront, CircleHelp, ClipboardCheck, Ellipsis, Gauge, LayoutDashboard, Lightbulb, Map as MapIcon, NotebookPen, PanelLeftClose, PanelLeftOpen, Shapes, ShieldCheck, Target, CircleUserRound, CloudCheck, Download, Upload, Volume2, VolumeX, X } from "lucide-react";
 import { useSession } from "@/lib/session";
 import { openGuide } from "@/lib/guide";
 import { useSyncStatus } from "@/components/CloudSync";
@@ -342,6 +342,7 @@ export function GameShell({ children }: { children: React.ReactNode }) {
     { href: "/", label: t("Parcours", "المسار"), icon: MapIcon },
     { href: "/cours/", label: t("Cours", "الدروس"), icon: BookOpen },
     { href: "/entrainement/", label: t("S'entraîner", "التمرن"), icon: Target },
+    { href: "/plateau/", label: t("Simulation", "المحاكاة"), icon: CarFront },
     { href: "/examen/", label: t("Examen blanc", "امتحان تجريبي"), icon: ClipboardCheck },
     { href: "/erreurs/", label: t("Mes erreurs", "أخطائي"), icon: NotebookPen, badge: due },
     { href: "/schemas/", label: t("Schémas", "الرسوم"), icon: Shapes },
@@ -351,7 +352,7 @@ export function GameShell({ children }: { children: React.ReactNode }) {
     { href: "/profil/", label: t("Mon profil", "ملفي"), icon: CircleUserRound },
     ...(session.user?.role === "admin" ? [{ href: "/admin/", label: t("Back-office", "لوحة الإدارة"), icon: ShieldCheck }] : []),
   ];
-  const mobile = [nav[0], nav[1], nav[3], nav[4]];
+  const mobile = nav.filter((n) => ["/", "/cours/", "/examen/", "/erreurs/"].includes(n.href));
   // Sur téléphone, tout ce qui n'a pas d'onglet passe par le menu « Plus ».
   const more = nav.filter((n) => !mobile.includes(n));
   const [moreOpen, setMoreOpen] = useState(false);
@@ -503,10 +504,10 @@ export function GameShell({ children }: { children: React.ReactNode }) {
             </div>
             <ul data-more-list="" className="grid grid-cols-2 gap-2">
               {more.map(({ href, label, icon: Icon }) => (
-                <li key={href}>
+                <li key={href} className="last:odd:col-span-2">
                   <Link href={href} onClick={() => setMoreOpen(false)} className={cx("flex h-14 items-center gap-2.5 rounded-[12px] border-2 px-3 text-[14px] font-[800]", active(href) ? "border-[#84d8ff] bg-[var(--duo-blue-50)] text-[var(--duo-blue)]" : "border-[var(--duo-grey)] text-[var(--duo-ink)]")}>
                     <Icon className="size-6 shrink-0" strokeWidth={2.2} />
-                    <span className="min-w-0 truncate">{label}</span>
+                    <span className="line-clamp-2 min-w-0 leading-tight">{label}</span>
                   </Link>
                 </li>
               ))}

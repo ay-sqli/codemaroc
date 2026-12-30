@@ -133,7 +133,7 @@ export const CHAPTERS: Chapter[] = [
           { id: "tab-courses", title: ["Cours", "الدروس"], body: ["Les 54 chapitres complets du programme, à lire quand tu veux.", "الدروس الـ54 الكاملة للبرنامج، تقرؤها متى شئت."] },
           { id: "tab-exam", title: ["Examen blanc", "امتحان تجريبي"], body: ["40 questions en conditions réelles pour mesurer ton niveau.", "40 سؤالا في ظروف حقيقية لقياس مستواك."] },
           { id: "tab-errors", title: ["Mes erreurs", "أخطائي"], body: ["Tes questions ratées. Une pastille rouge indique combien sont à revoir aujourd'hui.", "الأسئلة التي أخطأت فيها. تشير نقطة حمراء إلى عدد ما يجب مراجعته اليوم."] },
-          { id: "tab-more", title: ["Plus", "المزيد"], body: ["Tout le reste : s'entraîner, schémas, mémo, tableau de bord, progression, profil et ce guide.", "كل الباقي: التمرن، الرسوم، المذكرة، لوحة القيادة، التقدم، الملف وهذا الدليل."] },
+          { id: "tab-more", title: ["Plus", "المزيد"], body: ["Tout le reste : s'entraîner, simulation, schémas, mémo, tableau de bord, progression, profil et ce guide.", "كل الباقي: التمرن، المحاكاة، الرسوم، المذكرة، لوحة القيادة، التقدم، الملف وهذا الدليل."] },
         ],
       },
       {
@@ -142,7 +142,7 @@ export const CHAPTERS: Chapter[] = [
         title: ["Le menu Plus", "قائمة المزيد"],
         lead: ["Touche **Plus** pour ouvrir ce menu.", "المس **المزيد** لفتح هذه القائمة."],
         spots: [
-          { id: "list", title: ["Tous les autres espaces", "كل الفضاءات الأخرى"], body: ["S'entraîner, Schémas, Mémo, Tableau de bord, Progression et Mon profil sont réunis ici.", "التمرن والرسوم والمذكرة ولوحة القيادة والتقدم وملفي مجموعة هنا."] },
+          { id: "list", title: ["Tous les autres espaces", "كل الفضاءات الأخرى"], body: ["S'entraîner, Simulation (la conduite en 3D), Schémas, Mémo, Tableau de bord, Progression et Mon profil sont réunis ici.", "التمرن والمحاكاة (القيادة ثلاثية الأبعاد) والرسوم والمذكرة ولوحة القيادة والتقدم وملفي مجموعة هنا."] },
           { id: "guide", title: ["Revoir ce guide", "إعادة مشاهدة هذا الدليل"], body: ["Un doute plus tard ? Rouvre le guide ici, au chapitre de ton choix.", "هل عندك شك لاحقا ؟ أعد فتح الدليل من هنا، في الفصل الذي تريد."] },
         ],
       },
