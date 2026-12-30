@@ -81,6 +81,23 @@ export function Training() {
         </span>
       </Link>
 
+      {/* Pratique : le plateau de l'examen de conduite, au volant. */}
+      <Link href="/plateau/" className="surface surface-link group grid overflow-hidden md:grid-cols-[1.15fr_1fr]">
+        <span className="relative block aspect-[16/9] md:aspect-auto md:min-h-[220px]">
+          <Illustration name="mode-plateau" />
+        </span>
+        <span className="flex flex-col items-start justify-center gap-2 p-5 sm:p-8">
+          <Badge tone="brand">{t("Examen pratique", "الامتحان التطبيقي")}</Badge>
+          <span className="t-h2">{t("Épreuve de manœuvres en 3D", "اختبار المناورات ثلاثي الأبعاد")}</span>
+          <span className="text-[15px] text-muted">
+            {t("Au volant d'une 308 : embrayage, vitesses, marche arrière, créneau et garage, sur un terrain à l'échelle.", "خلف مقود 308: القابض، السرعات، الرجوع إلى الخلف، التوقف والمرآب، على ساحة بمقياس حقيقي.")}
+          </span>
+          <span className={cx(buttonClass("secondary", "lg"), "mt-3 max-sm:w-full")}>
+            {t("Prendre le volant", "ابدأ القيادة")} <ArrowRight className="size-4 rtl:rotate-180" />
+          </span>
+        </span>
+      </Link>
+
       <section>
         <SectionHeader title={t("Choisir un entraînement", "اختر تمرينا")} />
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

@@ -1,0 +1,34 @@
+/* Simulation du plateau : ce que les classes utilitaires ne savent pas dire. */
+.plateau {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+.plateau-mirror {
+  width: clamp(92px, 15vw, 150px);
+  aspect-ratio: 40 / 27;
+}
+.plateau-glow {
+  animation: plateau-glow 1.1s ease-in-out infinite alternate;
+}
+@keyframes plateau-glow {
+  from { box-shadow: 0 0 0 0 rgb(255 210 74 / 0.15); }
+  to { box-shadow: 0 0 0 6px rgb(255 210 74 / 0.6); }
+}
+.plateau-toast {
+  animation: plateau-in 0.16s ease-out;
+}
+@keyframes plateau-in {
+  from { opacity: 0; }
+}
+/* Téléphone tenu debout : on demande de le tourner. */
+.plateau-turn {
+  display: none;
+  z-index: 20;
+}
+@media (orientation: portrait) and (max-width: 767px) {
+  .plateau-turn { display: grid; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plateau-glow { animation: none; box-shadow: 0 0 0 4px rgb(255 210 74 / 0.6); }
+}

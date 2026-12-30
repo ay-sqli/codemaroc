@@ -26,6 +26,7 @@ const PAGES = [
   "/examen/",
   "/lecon/",
   "/memo/",
+  "/plateau/",
   "/profil/",
   "/progression/",
   "/schemas/",

@@ -42,7 +42,7 @@ function Splash() {
 /**
  * Cadre de l'application. Un compte est obligatoire : sans session, on affiche l'écran de
  * connexion / inscription. Le back-office (/admin) a son propre cadre et sa propre connexion.
- * Barre latérale + colonne centrale (GameShell) sur toutes les pages, plein écran pendant une étape (/lecon).
+ * Barre latérale + colonne centrale (GameShell) sur toutes les pages, plein écran pendant une étape (/lecon) et au volant (/plateau).
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname() || "/";
@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Service worker (app utilisable sans réseau) et bouton « Installer » d'Android.
   useEffect(() => setupOffline(), []);
   const admin = path.startsWith("/admin");
-  const bare = path.startsWith("/lecon");
+  const bare = path.startsWith("/lecon") || path.startsWith("/plateau");
   const playing = status === "user" && !admin;
   // Sons des boutons, dans toute l'application sauf le back-office.
   useEffect(() => {
