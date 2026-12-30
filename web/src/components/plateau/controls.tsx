@@ -146,10 +146,13 @@ const at = (gx: number, gy: number): Gear => {
   return (gy > 0 ? c * 2 + 1 : c * 2 + 2) as Gear;
 };
 
-/** Levier à six rapports. Pour la marche arrière, saisir la bague dorée sous le pommeau, puis à gauche et en avant. */
-export function GearGate({ car, hands, label, glow, paint, onShift }: { car: RefObject<Car | null>; hands: RefObject<Hands>; label: string; glow: boolean; paint: Paint; onShift: () => void }) {
+/**
+ * Levier à six rapports. Pour la marche arrière, saisir la bague dorée sous le pommeau, puis à gauche et en avant.
+ * `target` : rapport conseillé, son chemin est dessiné depuis `gear`, le rapport en place.
+ */
+export function GearGate({ car, hands, label, glow, target, gear, paint, onShift }: { car: RefObject<Car | null>; hands: RefObject<Hands>; label: string; glow: boolean; target?: Gear; gear: Gear; paint: Paint; onShift: () => void }) {
   const pad = useRef<HTMLDivElement>(null), knob = useRef<SVGGElement>(null), ring = useRef<SVGRectElement>(null);
-  const drag = useRef<{ x: number; y: number; gx: number; gy: number; ring: boolean; stuck: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; gx: number; gy: number; ring: boolean; stuck: boolean; told: boolean } | null>(null);
   useEffect(() => {
     let gx = 1, gy = 0;
     const draw = () => {
@@ -171,18 +174,32 @@ export function GearGate({ car, hands, label, glow, paint, onShift }: { car: Ref
     const b = pad.current!.getBoundingClientRect(), [gx, gy] = GATE[car.current?.gear ?? 0];
     const x = ((e.clientX - b.left) / b.width) * PW, y = ((e.clientY - b.top) / b.height) * PH;
     const onRing = Math.abs(x - px(gx)) < 30 && y > py(gy) + 11 && y < py(gy) + 46;
-    drag.current = { x: e.clientX, y: e.clientY, gx, gy, ring: onRing || gx < 0, stuck: false };
+    drag.current = { x: e.clientX, y: e.clientY, gx, gy, ring: onRing || gx < 0, stuck: false, told: false };
     hands.current.hold([gx, gy], drag.current.ring);
   };
   const move = (e: PointerEvent) => {
     const d = drag.current, c = car.current;
     if (!d || !c) return;
     const k = hands.current.knob!;
-    let gx = clamp(d.gx + (e.clientX - d.x) / CX, d.ring ? -1 : 0, 2), gy = clamp(d.gy - (e.clientY - d.y) / CY, -1, 1);
+    const far = d.gx + (e.clientX - d.x) / CX;
+    let gx = clamp(far, d.ring ? -1 : 0, 2), gy = clamp(d.gy - (e.clientY - d.y) / CY, -1, 1);
     // La grille : on change de colonne au point mort, et on avance ou recule seulement dans une colonne.
     if (Math.abs(k[1]) > 0.3) gx = Math.round(k[0]);
     else if (Math.abs(gx - Math.round(gx)) > 0.2) gy = clamp(gy, -0.25, 0.25);
     else if (Math.abs(gy) > 0.3) gx = Math.round(gx);
+    if (c.gear === 0 && gy > 0.25) {
+      // Bague levée, le doigt vise R : une glissade en diagonale n'accroche pas la première au passage.
+      if (d.ring && far < -0.15) {
+        gx = far < -0.5 ? -1 : 0;
+        if (gx === 0) gy = Math.min(gy, 0.6);
+      }
+      // Le doigt est sur R sans la bague : le levier bute, et on dit pourquoi au lieu de passer la première.
+      if (!d.ring && far < -0.6) {
+        gy = 0.25;
+        if (!d.told) c.shift(-1, false);
+        d.told = true;
+      }
+    }
     if (gx < -0.5 && gy < 0) gy = 0;
     if (d.stuck) {
       if (Math.abs(gy) < 0.35) d.stuck = false;
@@ -202,6 +219,7 @@ export function GearGate({ car, hands, label, glow, paint, onShift }: { car: Ref
     drag.current = null;
     hands.current.release();
   };
+  const [fx, fy] = GATE[gear], [tx, ty] = GATE[target ?? gear], way = target !== undefined && target !== gear;
   return (
     <div
       ref={pad}
@@ -219,12 +237,14 @@ export function GearGate({ car, hands, label, glow, paint, onShift }: { car: Ref
         <g stroke="#ffffff" strokeOpacity=".5" strokeWidth="5" strokeLinecap="round" fill="none">
           <path d={`M${px(-1)} ${py(1)}V${py(0)}H${px(2)}M${px(0)} ${py(1)}V${py(-1)}M${px(1)} ${py(1)}V${py(-1)}M${px(2)} ${py(1)}V${py(-1)}`} />
         </g>
+        {way && <path className="plateau-way" d={`M${px(fx)} ${py(fy)}V${py(0)}H${px(tx)}V${py(ty)}`} fill="none" stroke="#ffd24a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />}
         <g fill="#fff" fontSize="13" fontWeight="800" textAnchor="middle">
           {([[-1, 1, "R"], [0, 1, "1"], [1, 1, "3"], [2, 1, "5"], [0, -1, "2"], [1, -1, "4"], [2, -1, "6"]] as const).map(([x, y, n]) => (
-            <text key={n} x={px(x)} y={py(y) + (y > 0 ? -7 : 17)}>{n}</text>
+            <text key={n} x={px(x)} y={py(y) + (y > 0 ? -7 : 17)} fill={way && x === tx && y === ty ? "#ffd24a" : undefined}>{n}</text>
           ))}
         </g>
         <g ref={knob} transform={`translate(${px(1)} ${py(0)})`}>
+          {way && target === -1 && <rect className="plateau-way" x="-17" y="12" width="34" height="17" rx="8" fill="none" stroke="#ffd24a" strokeWidth="2.5" />}
           <rect ref={ring} x="-12" y="16" width="24" height="9" rx="4" fill="#c9a24a" stroke="#00000066" />
           <circle r="17" fill="#17191c" stroke="#d9dee2" strokeWidth="2" />
           <path d="M-7 5V-5M0 5V-5M7 5V-5M-7 0H7" stroke="#d9dee2" strokeWidth="1.6" fill="none" />
@@ -234,7 +254,6 @@ export function GearGate({ car, hands, label, glow, paint, onShift }: { car: Ref
   );
 }
 
-/** Bouton rond du poste de conduite. */
 /**
  * Appui sur un bouton, même quand un autre doigt est déjà posé (frein tenu, main au volant) : dans ce cas le
  * téléphone n'envoie pas de « click ». On agit au lever du doigt ; le clic qui suit parfois est ignoré, et celui du
@@ -257,6 +276,7 @@ export function useTap(act: () => void) {
   };
 }
 
+/** Bouton rond du poste de conduite. */
 export function RoundButton({ label, children, onClick, active, glow, size = 46, tone = "bg-black/50" }: { label: string; children: ReactNode; onClick: () => void; active?: boolean; glow?: boolean; size?: number; tone?: string }) {
   const tap = useTap(onClick);
   return (

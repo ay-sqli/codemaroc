@@ -15,6 +15,13 @@
   from { box-shadow: 0 0 0 0 rgb(255 210 74 / 0.15); }
   to { box-shadow: 0 0 0 6px rgb(255 210 74 / 0.6); }
 }
+/* Chemin conseillé du levier. */
+.plateau-way {
+  animation: plateau-way 0.8s ease-in-out infinite alternate;
+}
+@keyframes plateau-way {
+  from { opacity: 0.35; }
+}
 .plateau-toast {
   animation: plateau-in 0.16s ease-out;
 }
@@ -30,5 +37,6 @@
   .plateau-turn { display: grid; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .plateau-way { animation: none; }
   .plateau-glow { animation: none; box-shadow: 0 0 0 4px rgb(255 210 74 / 0.6); }
 }

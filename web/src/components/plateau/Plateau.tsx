@@ -29,7 +29,7 @@ const REFUSED: Partial<Record<CarEvent, T2>> = {
   needNeutral: ["Mets le levier au point mort pour démarrer.", "ضع المبدل في الوضع المحايد للتشغيل."],
   needStop: ["Arrête la voiture d'abord.", "أوقف السيارة أولا."],
   needBrake: ["Le frein d'abord, puis P.", "الفرامل أولا، ثم P."],
-  needRing: ["Soulève la bague sous le pommeau.", "ارفع الحلقة تحت المقبض."],
+  needRing: ["Marche arrière : pose le doigt sur la bague dorée, sous le pommeau.", "الرجوع إلى الخلف: ضع إصبعك على الحلقة الذهبية تحت المقبض."],
 };
 const WHY: Record<Fault, T2> = {
   bar: ["Toucher ou renverser une barre est éliminatoire le jour de l'examen.", "لمس العمود أو إسقاطه يقصيك يوم الامتحان."],
@@ -450,7 +450,7 @@ function Drive({ run, sound, onMenu, onAgain }: { run: Run; sound: boolean; onMe
 
       {/* droite : levier et pédales, dans l'ordre réel */}
       <div className="absolute bottom-2 right-[max(8px,env(safe-area-inset-right))] flex items-end gap-2">
-        <GearGate car={car} hands={hands} paint={paint} glow={focus === "gear"} label={t("Levier de vitesses", "مبدل السرعات")} onShift={() => navigator.vibrate?.(18)} />
+        <GearGate car={car} hands={hands} paint={paint} glow={focus === "gear"} target={focus === "gear" ? hud?.tip.gear : undefined} gear={hud?.gear ?? 0} label={t("Levier de vitesses", "مبدل السرعات")} onShift={() => navigator.vibrate?.(18)} />
         <Pedal kind="clutch" label={t("Embrayage", "القابض")} hands={hands} paint={paint} sticky={prefs.sticky} zone={guide} glow={focus === "clutch"} />
         <Pedal kind="brake" label={t("Frein", "الفرامل")} hands={hands} paint={paint} sticky={false} zone={false} glow={focus === "brake"} />
         <Pedal kind="gas" label={t("Accél.", "المسرّع")} hands={hands} paint={paint} sticky={false} zone={false} glow={focus === "gas"} />

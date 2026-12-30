@@ -1,10 +1,10 @@
 /** Conseils pendant l'entraînement : quoi faire maintenant, quelle distance reste, où mettre le volant. */
-import type { Car } from "./car";
+import type { Car, Gear } from "./car";
 import type { T2 } from "./plan";
 import type { Exam } from "./rules";
 
 export type Focus = "clutch" | "brake" | "gas" | "gear" | "start" | "epb" | "wheel";
-export interface Tip { text: T2; focus?: Focus }
+export interface Tip { text: T2; focus?: Focus; /** Rapport à passer. */ gear?: Gear }
 
 /**
  * Vitres arrière droites, là où le regard les traverse (x de la voiture, à hauteur des yeux) : la petite vitre
@@ -43,7 +43,7 @@ export class Coach {
     if (car.cranking > 0) return { text: ["Le moteur démarre.", "المحرك ينطلق."] };
     if (!car.running) {
       if (car.stalled) return { text: ["Calé. Relâche l'embrayage, puis renfonce-le à fond : le moteur repart.", "توقف المحرك. حرر القابض ثم اضغط عليه إلى الآخر: سيعود المحرك للعمل."], focus: "clutch" };
-      if (car.gear !== 0) return { text: ["Embrayage à fond, puis levier au point mort.", "اضغط القابض إلى الآخر ثم ضع المبدل في الوضع المحايد."], focus: car.clutch < 0.72 ? "clutch" : "gear" };
+      if (car.gear !== 0) return { text: ["Embrayage à fond, puis levier au point mort.", "اضغط القابض إلى الآخر ثم ضع المبدل في الوضع المحايد."], focus: car.clutch < 0.72 ? "clutch" : "gear", gear: 0 };
       if (car.clutch < 0.9) return { text: ["Enfonce l'embrayage à fond : glisse la pédale vers le haut.", "اضغط القابض إلى الآخر: اسحب الدواسة إلى الأعلى."], focus: "clutch" };
       return { text: ["Appuie sur START/STOP.", "اضغط على START/STOP."], focus: "start" };
     }
@@ -52,8 +52,8 @@ export class Coach {
     if (!right) {
       if (car.clutch < 0.72) return { text: ["Embrayage à fond pour changer de vitesse.", "اضغط القابض إلى الآخر لتغيير السرعة."], focus: "clutch" };
       return back
-        ? { text: ["Marche arrière : prends la bague sous le pommeau, à gauche puis en avant.", "الرجوع إلى الخلف: ارفع الحلقة تحت المقبض، ثم يسارا وإلى الأمام."], focus: "gear" }
-        : { text: ["Passe la première : à gauche puis en avant.", "ضع السرعة الأولى: يسارا ثم إلى الأمام."], focus: "gear" };
+        ? { text: ["Marche arrière : doigt sur la bague dorée sous le levier, glisse à gauche jusqu'au bout, puis monte vers R.", "الرجوع إلى الخلف: ضع إصبعك على الحلقة الذهبية تحت المقبض، اسحب يسارا إلى الآخر، ثم اصعد نحو R."], focus: "gear", gear: -1 }
+        : { text: ["Passe la première : à gauche puis en avant.", "ضع السرعة الأولى: يسارا ثم إلى الأمام."], focus: "gear", gear: 1 };
     }
     if (car.epb) return { text: ["Frein à main serré : garde le frein enfoncé et touche P avec l'autre main.", "فرامل الوقوف مشدودة: أبق الفرامل مضغوطة والمس P باليد الأخرى."], focus: car.brake > 0.12 ? "epb" : "brake" };
     if (car.clutch > 0.7) return { text: ["Relâche l'embrayage tout doucement jusqu'à la zone de patinage : la voiture avance seule.", "حرر القابض ببطء حتى منطقة الانزلاق: ستتحرك السيارة وحدها."], focus: "clutch" };
