@@ -13,6 +13,8 @@ type V3 = [number, number, number];
 /** Objets vus du poste de conduite mais pas dans les rétroviseurs. */
 export const LAYER_FRONT = 1;
 export const EYE: V3 = [CAR.eyeX, CAR.eyeY, -CAR.driverSide];
+/** Pare-brise, au milieu : bas et haut (x, hauteur). */
+const GLASS_LOW = [2.14, 0.93], GLASS_TOP = [1.33, 1.4];
 export type MirrorId = "left" | "center" | "right";
 
 /** Position du pommeau dans la grille : colonne (−1 = marche arrière) et rangée (1 = avant). */
@@ -33,6 +35,24 @@ function pad(w: number, h: number, d: number, r: number, mat: THREE.Material) {
   s.absarc(x, -y, r, Math.PI * 1.5, Math.PI * 2);
   const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2, curveSegments: 8 });
   g.translate(0, 0, -d / 2);
+  return new THREE.Mesh(g, mat);
+}
+/**
+ * Flèche jaune collée sur le pare-brise. Chaque point est pris sur le rayon qui va de l'œil à la ligne peinte sous l'axe
+ * de la voiture : quand la voiture est centrée et droite, la flèche tombe exactement sur la ligne. `d` : mètres devant l'œil.
+ */
+function sticker(edge: number, away: number, mat: THREE.Material) {
+  const [ex, ey, ez] = EYE, nx = GLASS_TOP[1] - GLASS_LOW[1], ny = GLASS_LOW[0] - GLASS_TOP[0];
+  const at = (d: number, w: number): V3 => {
+    const s = ((GLASS_LOW[0] - ex) * nx + (GLASS_LOW[1] - ey) * ny) / (d * nx - ey * ny);
+    // `away` éloigne le contour de l'œil sans le déplacer à l'écran.
+    return [ex + d * s * away, ey - ey * s * away, ez + (w - ez * s) * away];
+  };
+  const [low, neck, tip] = [8 - edge * 60, 11.4 - edge * 190, 17 + edge * 1300], half = 0.0062 + edge, wing = 0.0185 + edge * 2.1;
+  const p = [at(low, -half), at(low, half), at(neck, half), at(neck, -half), at(neck, wing), at(tip, 0), at(neck, -wing)];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute([0, 1, 2, 0, 2, 3, 6, 4, 5].flatMap((i) => p[i]), 3));
+  g.computeVertexNormals();
   return new THREE.Mesh(g, mat);
 }
 /** Barre entre deux points, section w (le long de z) × t. */
@@ -165,6 +185,10 @@ export class Cabin {
       skin([[[0.9, 0.97, s * 0.855], [0.78, 1.4, s * 0.605]], [[-0.02, 0.98, s * 0.855], [-0.16, 1.38, s * 0.605]]], glass),
     ]);
     group.add(strut([RF, 1.405, -0.6], [RF, 1.405, 0.6], 0.05, 0.05, black), strut([RB - 0.05, 1.375, -0.58], [RB - 0.05, 1.375, 0.58], 0.05, 0.06, black), strut([-0.68, 0.98, -0.77], [-0.68, 0.98, 0.77], 0.09, 0.05, red));
+
+    // flèche jaune du moniteur, à garder sur la ligne blanche
+    const flat = (color: string) => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, toneMapped: false });
+    fore.push(sticker(0.0016, 1.01, flat("#2a2100")), sticker(0, 1, flat("#ffd60a")));
 
     /* ── habitacle ── */
     // portes : garniture, appui, accoudoir, poignée
