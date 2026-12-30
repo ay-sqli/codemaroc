@@ -110,7 +110,7 @@ function Menu({ onExit, onStart }: { onExit: () => void; onStart: (r: Omit<Run, 
               type="button"
               role="radio"
               aria-checked={plan === p.id}
-              onClick={() => { setPlan(p.id); setStep(0); setHelp(p.id === "entrainement"); }}
+              onClick={() => { setPlan(p.id); setStep(0); }}
               className={`rounded-[16px] border-2 px-4 py-3 text-start ${plan === p.id ? "border-[#19d3a2] bg-white/12" : "border-white/20 bg-white/5"}`}
             >
               <span className="block text-[17px] font-extrabold">{L(p.title)}</span>

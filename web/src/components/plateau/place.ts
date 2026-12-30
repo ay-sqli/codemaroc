@@ -51,6 +51,18 @@ const gravel = () =>
       c.fill();
     }
   }, true);
+/** Goudron usé de la petite rue : grains, poussière et reprises. */
+const tarmac = () =>
+  canvasTexture(512, 512, (c) => {
+    const r = rng(17);
+    c.fillStyle = "#77757a";
+    c.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 15000; i++) {
+      const v = r(), s = 0.8 + r() * 1.6;
+      c.fillStyle = v > 0.6 ? `rgba(176,168,158,${r() * 0.3})` : `rgba(44,43,46,${r() * 0.34})`;
+      c.fillRect(r() * 512, r() * 512, s, s);
+    }
+  }, true);
 const soil = () =>
   canvasTexture(512, 512, (c) => {
     const r = rng(5);
@@ -393,6 +405,8 @@ function house(b: Build, x0: number, x1: number, y0: number, y1: number, h: numb
 
 /* ---------- le lieu ---------- */
 const PALMS = [40, 31.7, 23.7, 16.7, 8, -0.3, -7.5, -15.6, -23.7, -31, -39.5, -48, -55.5, -63, -71, -79, -87, -95, -103, -111];
+/** Petite rue du créneau : goudron entre les deux trottoirs, qui déborde un peu sur l'esplanade pour qu'on voie l'entrée de loin. */
+const STREET: Pt[] = [[44, -0.5], [1.2, -0.5], [0.2, -1.5], [-1.2, -2.1], [-2.6, -1.7], [-3.3, 0.4], [-3.1, 2.6], [-3.5, 4.8], [-3.2, 7.4], [-2.5, 9.6], [-1.1, 10.1], [0.2, 9.5], [1.2, 8.5], [44, 8.5]];
 /** Terrains vagues de part et d'autre de la petite rue : [contour, prolonge un trottoir du plan]. */
 const GRASS: Pt[][] = [
   [[3.4, -2.4], [9, -1.6], [42, -1.8], [42.2, -86], [27, -82], [18, -76], [7, -69], [3.6, -60], [5, -47], [2.8, -40], [3.8, -30], [3.2, -21], [4.1, -14], [3, -8]],
@@ -435,13 +449,14 @@ export class Place {
     /** Le schéma du candidat reste libre : aucun véhicule du décor à moins de 3 m de son terrain. */
     const b = plan.bounds, clear = (x: number, y: number, m = 3) => x > b.x0 - m && x < Math.max(b.x1, 1) + m && y - S > b.y0 - m && y - S < b.y1 + m;
 
-    /* sol : poussière au loin, gravier clair de l'esplanade et de la petite rue */
+    /* sol : poussière au loin, gravier clair de l'esplanade, goudron de la petite rue */
     const far = new THREE.PlaneGeometry(420, 420);
     far.rotateX(-Math.PI / 2);
     scaleUV(far, 7);
     add(far, this.earth, { h: -0.07 });
     const stone = new THREE.MeshLambertMaterial({ map: gravel(), vertexColors: true });
-    for (const [x0, x1, y0, y1] of [[-31.5, 6, -128, 118], [6, 44, -0.4, 8.4]]) {
+    {
+      const [x0, x1, y0, y1] = [-31.5, 6, -128, 118];
       const w = x1 - x0, d = y1 - y0, g = new THREE.PlaneGeometry(w, d, Math.round(w / 3.2), Math.round(d / 3.2)), p = g.attributes.position, col: number[] = [];
       g.rotateX(-Math.PI / 2);
       g.translate((x0 + x1) / 2, 0, -(y0 + y1) / 2);
@@ -455,6 +470,8 @@ export class Place {
       scaleUV(g, 5);
       add(g, stone, { shade: true });
     }
+
+    add(sheet(STREET, 3.5), new THREE.MeshLambertMaterial({ map: tarmac(), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), { h: 0.002, shade: true });
 
     /* terrains vagues : terre au niveau du trottoir, herbe sèche, sentiers */
     const lift = KERB_H, dry = new THREE.MeshLambertMaterial({ map: straw(), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
